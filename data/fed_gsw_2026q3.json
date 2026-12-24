@@ -1,0 +1,27 @@
+{
+  "source": "Board of Governors of the Federal Reserve System \u2014 Gurkaynak, Sack, and Wright (2007) Treasury Yield Curve",
+  "source_url": "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv",
+  "raw_csv_sha256": "0f99ff4155d398351baed2413037ef511bd54991757fe27657d446f39d7d3614",
+  "curve_date": "2026-09-30",
+  "target_quarter_end": "2026-09-30",
+  "BETA0": 2.220637762132e-14,
+  "BETA1": 3.9277698129101,
+  "BETA2": 5.27031980138786,
+  "BETA3": 17.0928160768659,
+  "TAU1": 1.86454967884118,
+  "TAU2": 15.7025187144884,
+  "SVENY01_pct": 4.5583,
+  "SVENY02_pct": 4.839,
+  "SVENY05_pct": 5.0416,
+  "SVENY10_pct": 5.2836,
+  "SVENY20_pct": 5.7399,
+  "r0_overnight_dec": 0.03927769812910122,
+  "r0_contract_dec": {
+    "0.125": 0.0403563891260645,
+    "0.625": 0.043771887811771555,
+    "2.0": 0.04838957683516387,
+    "4.0": 0.05009374168130559,
+    "10.0": 0.052835623755914975,
+    "20.0": 0.057399106156807454
+  }
+}

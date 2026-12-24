@@ -1,0 +1,778 @@
+{
+  "generated_utc": "2026-12-24T14:53:41Z",
+  "machine": {
+    "cpu": "Apple M4",
+    "arch": "arm64",
+    "ncpu": 10,
+    "ram_gb": 16.0,
+    "os": "macOS 26.7.5",
+    "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)"
+  },
+  "binary_receipts": {
+    "arm64_neon": {
+      "path": "dist/irrbb_arm64",
+      "bytes": 16632,
+      "sha256": "1f8d2cdc63c1b80f31103112ffd0152e1ced8dc8472cbe5d86ac027e45193fa5",
+      "instruction_count": 1608,
+      "neon_2d_count": 284,
+      "neon_16b_count": 36,
+      "cntfrq_hz": 24000000,
+      "max_rel_err_vs_oracle": 4.80782080813924e-13
+    },
+    "c_neon_simd": {
+      "path": "build/irrbb_c_simd",
+      "bytes": 33920,
+      "sha256": "285d7937ca766beffa2ebf83aec0f3c2f05233813ab8231aad14fd4ab15d76e4",
+      "cntfrq_hz": 1000000000,
+      "max_rel_err_vs_oracle": 6.655231921115501e-13
+    },
+    "c_scalar": {
+      "path": "build/irrbb_c_scalar",
+      "bytes": 33920,
+      "sha256": "65e6103c46e06a0210002078af841eba63346a7f1104c7725eeafd298fb4c152",
+      "cntfrq_hz": 1000000000,
+      "max_rel_err_vs_oracle": 6.655231921115501e-13
+    },
+    "input_bin": {
+      "path": "data/irrbb_input.bin",
+      "bytes": 547456,
+      "sha256": "aa060ffdf9cadf77612cfcc4c1b2b678380687020b462f8919dac52301984040"
+    }
+  },
+  "benchmark": {
+    "warmup_reps": 5,
+    "measured_reps": 30,
+    "python_reps": 10,
+    "n_banks": 4267,
+    "total_valuations_per_run": 879002,
+    "arm64_neon_compute": {
+      "median_ms": 0.32418749999999996,
+      "mean_ms": 0.32572329999999994,
+      "p10_ms": 0.3101035,
+      "p90_ms": 0.33887910000000004,
+      "min_ms": 0.304333,
+      "max_ms": 0.366291
+    },
+    "arm64_neon_wall": {
+      "median_ms": 3.440437,
+      "mean_ms": 3.3815236,
+      "p10_ms": 2.4906461,
+      "p90_ms": 4.2025709,
+      "min_ms": 2.288625,
+      "max_ms": 4.777375
+    },
+    "c_neon_simd_compute": {
+      "median_ms": 0.338922,
+      "mean_ms": 0.3359428333333333,
+      "p10_ms": 0.32033449999999997,
+      "p90_ms": 0.3434936,
+      "min_ms": 0.3143,
+      "max_ms": 0.353877
+    },
+    "c_neon_simd_wall": {
+      "median_ms": 3.237125,
+      "mean_ms": 3.398509633333333,
+      "p10_ms": 2.5278294,
+      "p90_ms": 4.6179994,
+      "min_ms": 2.311458,
+      "max_ms": 5.334542
+    },
+    "c_scalar_compute": {
+      "median_ms": 0.770627,
+      "mean_ms": 0.7686176333333333,
+      "p10_ms": 0.7473137,
+      "p90_ms": 0.7871295,
+      "min_ms": 0.734672,
+      "max_ms": 0.791707
+    },
+    "c_scalar_wall": {
+      "median_ms": 3.8050205,
+      "mean_ms": 4.141434666666666,
+      "p10_ms": 2.9378538,
+      "p90_ms": 6.067092000000001,
+      "min_ms": 2.807417,
+      "max_ms": 6.873542
+    },
+    "python_oracle_compute": {
+      "median_ms": 3.3735835,
+      "mean_ms": 3.4038627,
+      "p10_ms": 3.2861334,
+      "p90_ms": 3.5492253,
+      "min_ms": 3.253584,
+      "max_ms": 3.562125
+    },
+    "speedup_arm64_vs_scalar_c": 2.38,
+    "speedup_arm64_vs_neon_c": 1.05,
+    "speedup_arm64_vs_python": 10.41,
+    "arm64_valuations_per_sec": 2711400038.6
+  },
+  "sector_summary": {
+    "fdic_repdte": "20260930",
+    "gsw_curve_date": "2026-09-30",
+    "gsw_1y_pct": 4.56,
+    "gsw_2y_pct": 4.84,
+    "gsw_5y_pct": 5.04,
+    "gsw_10y_pct": 5.28,
+    "gsw_20y_pct": 5.74,
+    "n_banks": 4267,
+    "total_assets_usd_t": 26.68,
+    "total_t1_usd_t": 2.32,
+    "base_eve_usd_b": 579.99,
+    "worst_deve_sum_usd_b": -942.09,
+    "worst_deve_pct_t1": -40.54,
+    "outlier_adverse_count": 3311,
+    "outlier_adverse_pct_banks": 77.6,
+    "outlier_abs_count": 3464,
+    "outlier_abs_pct_banks": 81.18,
+    "outlier_assets_usd_t": 24.91,
+    "outlier_assets_pct_sector": 93.36,
+    "median_dur_a_yr": 3.29,
+    "median_dur_l_yr": 1.47,
+    "median_dur_gap_yr": 1.92,
+    "median_worst_deve_pct_t1": -29.2,
+    "p10_worst_deve_pct_t1": -69.86
+  },
+  "basel_2026_scenarios": [
+    {
+      "index": 0,
+      "name": "Parallel Up (+200 bp)",
+      "sys_deve_usd_b": -675.61,
+      "sys_deve_pct_t1": -29.07,
+      "outlier_count": 3158,
+      "outlier_pct_banks": 74.01,
+      "sys_dnii_usd_b": 8.22
+    },
+    {
+      "index": 1,
+      "name": "Parallel Down (-200 bp)",
+      "sys_deve_usd_b": 975.0,
+      "sys_deve_pct_t1": 41.96,
+      "outlier_count": 18,
+      "outlier_pct_banks": 0.42,
+      "sys_dnii_usd_b": -8.22
+    },
+    {
+      "index": 2,
+      "name": "Steepener (-195 / +202.5 bp)",
+      "sys_deve_usd_b": -921.32,
+      "sys_deve_pct_t1": -39.65,
+      "outlier_count": 3142,
+      "outlier_pct_banks": 73.63,
+      "sys_dnii_usd_b": -1.07
+    },
+    {
+      "index": 3,
+      "name": "Flattener (+240 / -135 bp)",
+      "sys_deve_usd_b": 835.69,
+      "sys_deve_pct_t1": 35.96,
+      "outlier_count": 0,
+      "outlier_pct_banks": 0.0,
+      "sys_dnii_usd_b": 3.31
+    },
+    {
+      "index": 4,
+      "name": "Short Up (+300 bp)",
+      "sys_deve_usd_b": 173.22,
+      "sys_deve_pct_t1": 7.45,
+      "outlier_count": 0,
+      "outlier_pct_banks": 0.0,
+      "sys_dnii_usd_b": 7.08
+    },
+    {
+      "index": 5,
+      "name": "Short Down (-300 bp)",
+      "sys_deve_usd_b": -182.83,
+      "sys_deve_pct_t1": -7.87,
+      "outlier_count": 38,
+      "outlier_pct_banks": 0.89,
+      "sys_dnii_usd_b": -7.08
+    }
+  ],
+  "parallel_stress_grid": [
+    {
+      "shock_bp": -300,
+      "sys_deve_usd_b": 1611.2,
+      "sys_deve_pct_t1": 69.34,
+      "outlier_count": 44
+    },
+    {
+      "shock_bp": -270,
+      "sys_deve_usd_b": 1408.24,
+      "sys_deve_pct_t1": 60.6,
+      "outlier_count": 37
+    },
+    {
+      "shock_bp": -240,
+      "sys_deve_usd_b": 1215.89,
+      "sys_deve_pct_t1": 52.33,
+      "outlier_count": 23
+    },
+    {
+      "shock_bp": -210,
+      "sys_deve_usd_b": 1033.61,
+      "sys_deve_pct_t1": 44.48,
+      "outlier_count": 19
+    },
+    {
+      "shock_bp": -180,
+      "sys_deve_usd_b": 860.89,
+      "sys_deve_pct_t1": 37.05,
+      "outlier_count": 15
+    },
+    {
+      "shock_bp": -150,
+      "sys_deve_usd_b": 697.24,
+      "sys_deve_pct_t1": 30.01,
+      "outlier_count": 12
+    },
+    {
+      "shock_bp": -120,
+      "sys_deve_usd_b": 542.22,
+      "sys_deve_pct_t1": 23.33,
+      "outlier_count": 4
+    },
+    {
+      "shock_bp": -90,
+      "sys_deve_usd_b": 395.38,
+      "sys_deve_pct_t1": 17.02,
+      "outlier_count": 0
+    },
+    {
+      "shock_bp": -60,
+      "sys_deve_usd_b": 256.32,
+      "sys_deve_pct_t1": 11.03,
+      "outlier_count": 0
+    },
+    {
+      "shock_bp": -30,
+      "sys_deve_usd_b": 124.65,
+      "sys_deve_pct_t1": 5.36,
+      "outlier_count": 0
+    },
+    {
+      "shock_bp": 0,
+      "sys_deve_usd_b": 0.0,
+      "sys_deve_pct_t1": 0.0,
+      "outlier_count": 0
+    },
+    {
+      "shock_bp": 30,
+      "sys_deve_usd_b": -117.98,
+      "sys_deve_pct_t1": -5.08,
+      "outlier_count": 147
+    },
+    {
+      "shock_bp": 60,
+      "sys_deve_usd_b": -229.62,
+      "sys_deve_pct_t1": -9.88,
+      "outlier_count": 980
+    },
+    {
+      "shock_bp": 90,
+      "sys_deve_usd_b": -335.24,
+      "sys_deve_pct_t1": -14.43,
+      "outlier_count": 1836
+    },
+    {
+      "shock_bp": 120,
+      "sys_deve_usd_b": -435.13,
+      "sys_deve_pct_t1": -18.73,
+      "outlier_count": 2455
+    },
+    {
+      "shock_bp": 150,
+      "sys_deve_usd_b": -529.58,
+      "sys_deve_pct_t1": -22.79,
+      "outlier_count": 2823
+    },
+    {
+      "shock_bp": 180,
+      "sys_deve_usd_b": -618.85,
+      "sys_deve_pct_t1": -26.63,
+      "outlier_count": 3048
+    },
+    {
+      "shock_bp": 210,
+      "sys_deve_usd_b": -703.19,
+      "sys_deve_pct_t1": -30.26,
+      "outlier_count": 3210
+    },
+    {
+      "shock_bp": 240,
+      "sys_deve_usd_b": -782.86,
+      "sys_deve_pct_t1": -33.69,
+      "outlier_count": 3327
+    },
+    {
+      "shock_bp": 270,
+      "sys_deve_usd_b": -858.08,
+      "sys_deve_pct_t1": -36.93,
+      "outlier_count": 3406
+    },
+    {
+      "shock_bp": 300,
+      "sys_deve_usd_b": -929.06,
+      "sys_deve_pct_t1": -39.98,
+      "outlier_count": 3481
+    },
+    {
+      "shock_bp": 330,
+      "sys_deve_usd_b": -996.01,
+      "sys_deve_pct_t1": -42.86,
+      "outlier_count": 3540
+    },
+    {
+      "shock_bp": 360,
+      "sys_deve_usd_b": -1059.13,
+      "sys_deve_pct_t1": -45.58,
+      "outlier_count": 3578
+    },
+    {
+      "shock_bp": 390,
+      "sys_deve_usd_b": -1118.61,
+      "sys_deve_pct_t1": -48.14,
+      "outlier_count": 3617
+    },
+    {
+      "shock_bp": 420,
+      "sys_deve_usd_b": -1174.61,
+      "sys_deve_pct_t1": -50.55,
+      "outlier_count": 3642
+    }
+  ],
+  "behavioral_sweep": {
+    "tau_grid_yr": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      5.0
+    ],
+    "beta_grid": [
+      0.2,
+      0.35,
+      0.5,
+      0.65,
+      0.8
+    ],
+    "cells": [
+      {
+        "tau_yr": 0.0,
+        "beta": 0.2,
+        "sys_worst_deve_usd_b": -1258.84,
+        "sys_worst_deve_pct_t1": -54.17,
+        "outlier_count": 3957,
+        "outlier_pct_banks": 92.73,
+        "outlier_asset_pct": 95.67,
+        "par_up_dnii_usd_b": 90.69,
+        "par_dn_dnii_usd_b": -90.69
+      },
+      {
+        "tau_yr": 0.0,
+        "beta": 0.35,
+        "sys_worst_deve_usd_b": -1258.84,
+        "sys_worst_deve_pct_t1": -54.17,
+        "outlier_count": 3957,
+        "outlier_pct_banks": 92.73,
+        "outlier_asset_pct": 95.67,
+        "par_up_dnii_usd_b": 49.45,
+        "par_dn_dnii_usd_b": -49.45
+      },
+      {
+        "tau_yr": 0.0,
+        "beta": 0.5,
+        "sys_worst_deve_usd_b": -1258.84,
+        "sys_worst_deve_pct_t1": -54.17,
+        "outlier_count": 3957,
+        "outlier_pct_banks": 92.73,
+        "outlier_asset_pct": 95.67,
+        "par_up_dnii_usd_b": 8.22,
+        "par_dn_dnii_usd_b": -8.22
+      },
+      {
+        "tau_yr": 0.0,
+        "beta": 0.65,
+        "sys_worst_deve_usd_b": -1258.84,
+        "sys_worst_deve_pct_t1": -54.17,
+        "outlier_count": 3957,
+        "outlier_pct_banks": 92.73,
+        "outlier_asset_pct": 95.67,
+        "par_up_dnii_usd_b": -33.02,
+        "par_dn_dnii_usd_b": 33.02
+      },
+      {
+        "tau_yr": 0.0,
+        "beta": 0.8,
+        "sys_worst_deve_usd_b": -1258.84,
+        "sys_worst_deve_pct_t1": -54.17,
+        "outlier_count": 3957,
+        "outlier_pct_banks": 92.73,
+        "outlier_asset_pct": 95.67,
+        "par_up_dnii_usd_b": -74.26,
+        "par_dn_dnii_usd_b": 74.26
+      },
+      {
+        "tau_yr": 1.0,
+        "beta": 0.2,
+        "sys_worst_deve_usd_b": -1141.04,
+        "sys_worst_deve_pct_t1": -49.1,
+        "outlier_count": 3767,
+        "outlier_pct_banks": 88.28,
+        "outlier_asset_pct": 96.71,
+        "par_up_dnii_usd_b": 90.69,
+        "par_dn_dnii_usd_b": -90.69
+      },
+      {
+        "tau_yr": 1.0,
+        "beta": 0.35,
+        "sys_worst_deve_usd_b": -1128.06,
+        "sys_worst_deve_pct_t1": -48.55,
+        "outlier_count": 3791,
+        "outlier_pct_banks": 88.84,
+        "outlier_asset_pct": 96.79,
+        "par_up_dnii_usd_b": 49.45,
+        "par_dn_dnii_usd_b": -49.45
+      },
+      {
+        "tau_yr": 1.0,
+        "beta": 0.5,
+        "sys_worst_deve_usd_b": -1120.04,
+        "sys_worst_deve_pct_t1": -48.2,
+        "outlier_count": 3808,
+        "outlier_pct_banks": 89.24,
+        "outlier_asset_pct": 94.42,
+        "par_up_dnii_usd_b": 8.22,
+        "par_dn_dnii_usd_b": -8.22
+      },
+      {
+        "tau_yr": 1.0,
+        "beta": 0.65,
+        "sys_worst_deve_usd_b": -1121.16,
+        "sys_worst_deve_pct_t1": -48.25,
+        "outlier_count": 3833,
+        "outlier_pct_banks": 89.83,
+        "outlier_asset_pct": 95.13,
+        "par_up_dnii_usd_b": -33.02,
+        "par_dn_dnii_usd_b": 33.02
+      },
+      {
+        "tau_yr": 1.0,
+        "beta": 0.8,
+        "sys_worst_deve_usd_b": -1137.72,
+        "sys_worst_deve_pct_t1": -48.96,
+        "outlier_count": 3868,
+        "outlier_pct_banks": 90.65,
+        "outlier_asset_pct": 95.32,
+        "par_up_dnii_usd_b": -74.26,
+        "par_dn_dnii_usd_b": 74.26
+      },
+      {
+        "tau_yr": 2.0,
+        "beta": 0.2,
+        "sys_worst_deve_usd_b": -1087.95,
+        "sys_worst_deve_pct_t1": -46.82,
+        "outlier_count": 3553,
+        "outlier_pct_banks": 83.27,
+        "outlier_asset_pct": 97.07,
+        "par_up_dnii_usd_b": 90.69,
+        "par_dn_dnii_usd_b": -90.69
+      },
+      {
+        "tau_yr": 2.0,
+        "beta": 0.35,
+        "sys_worst_deve_usd_b": -1071.52,
+        "sys_worst_deve_pct_t1": -46.11,
+        "outlier_count": 3573,
+        "outlier_pct_banks": 83.74,
+        "outlier_asset_pct": 94.72,
+        "par_up_dnii_usd_b": 49.45,
+        "par_dn_dnii_usd_b": -49.45
+      },
+      {
+        "tau_yr": 2.0,
+        "beta": 0.5,
+        "sys_worst_deve_usd_b": -1061.23,
+        "sys_worst_deve_pct_t1": -45.67,
+        "outlier_count": 3619,
+        "outlier_pct_banks": 84.81,
+        "outlier_asset_pct": 93.9,
+        "par_up_dnii_usd_b": 8.22,
+        "par_dn_dnii_usd_b": -8.22
+      },
+      {
+        "tau_yr": 2.0,
+        "beta": 0.65,
+        "sys_worst_deve_usd_b": -1057.0,
+        "sys_worst_deve_pct_t1": -45.49,
+        "outlier_count": 3676,
+        "outlier_pct_banks": 86.15,
+        "outlier_asset_pct": 94.07,
+        "par_up_dnii_usd_b": -33.02,
+        "par_dn_dnii_usd_b": 33.02
+      },
+      {
+        "tau_yr": 2.0,
+        "beta": 0.8,
+        "sys_worst_deve_usd_b": -1061.72,
+        "sys_worst_deve_pct_t1": -45.69,
+        "outlier_count": 3731,
+        "outlier_pct_banks": 87.44,
+        "outlier_asset_pct": 94.15,
+        "par_up_dnii_usd_b": -74.26,
+        "par_dn_dnii_usd_b": 74.26
+      },
+      {
+        "tau_yr": 3.0,
+        "beta": 0.2,
+        "sys_worst_deve_usd_b": -934.77,
+        "sys_worst_deve_pct_t1": -40.23,
+        "outlier_count": 3193,
+        "outlier_pct_banks": 74.83,
+        "outlier_asset_pct": 96.11,
+        "par_up_dnii_usd_b": 90.69,
+        "par_dn_dnii_usd_b": -90.69
+      },
+      {
+        "tau_yr": 3.0,
+        "beta": 0.35,
+        "sys_worst_deve_usd_b": -936.05,
+        "sys_worst_deve_pct_t1": -40.28,
+        "outlier_count": 3236,
+        "outlier_pct_banks": 75.84,
+        "outlier_asset_pct": 94.2,
+        "par_up_dnii_usd_b": 49.45,
+        "par_dn_dnii_usd_b": -49.45
+      },
+      {
+        "tau_yr": 3.0,
+        "beta": 0.5,
+        "sys_worst_deve_usd_b": -942.09,
+        "sys_worst_deve_pct_t1": -40.54,
+        "outlier_count": 3311,
+        "outlier_pct_banks": 77.6,
+        "outlier_asset_pct": 93.36,
+        "par_up_dnii_usd_b": 8.22,
+        "par_dn_dnii_usd_b": -8.22
+      },
+      {
+        "tau_yr": 3.0,
+        "beta": 0.65,
+        "sys_worst_deve_usd_b": -955.17,
+        "sys_worst_deve_pct_t1": -41.11,
+        "outlier_count": 3428,
+        "outlier_pct_banks": 80.34,
+        "outlier_asset_pct": 91.68,
+        "par_up_dnii_usd_b": -33.02,
+        "par_dn_dnii_usd_b": 33.02
+      },
+      {
+        "tau_yr": 3.0,
+        "beta": 0.8,
+        "sys_worst_deve_usd_b": -977.4,
+        "sys_worst_deve_pct_t1": -42.06,
+        "outlier_count": 3559,
+        "outlier_pct_banks": 83.41,
+        "outlier_asset_pct": 92.14,
+        "par_up_dnii_usd_b": -74.26,
+        "par_dn_dnii_usd_b": 74.26
+      },
+      {
+        "tau_yr": 5.0,
+        "beta": 0.2,
+        "sys_worst_deve_usd_b": -615.31,
+        "sys_worst_deve_pct_t1": -26.48,
+        "outlier_count": 2279,
+        "outlier_pct_banks": 53.41,
+        "outlier_asset_pct": 83.32,
+        "par_up_dnii_usd_b": 90.69,
+        "par_dn_dnii_usd_b": -90.69
+      },
+      {
+        "tau_yr": 5.0,
+        "beta": 0.35,
+        "sys_worst_deve_usd_b": -611.16,
+        "sys_worst_deve_pct_t1": -26.3,
+        "outlier_count": 2382,
+        "outlier_pct_banks": 55.82,
+        "outlier_asset_pct": 65.31,
+        "par_up_dnii_usd_b": 49.45,
+        "par_dn_dnii_usd_b": -49.45
+      },
+      {
+        "tau_yr": 5.0,
+        "beta": 0.5,
+        "sys_worst_deve_usd_b": -633.29,
+        "sys_worst_deve_pct_t1": -27.25,
+        "outlier_count": 2599,
+        "outlier_pct_banks": 60.91,
+        "outlier_asset_pct": 59.52,
+        "par_up_dnii_usd_b": 8.22,
+        "par_dn_dnii_usd_b": -8.22
+      },
+      {
+        "tau_yr": 5.0,
+        "beta": 0.65,
+        "sys_worst_deve_usd_b": -696.73,
+        "sys_worst_deve_pct_t1": -29.98,
+        "outlier_count": 2884,
+        "outlier_pct_banks": 67.59,
+        "outlier_asset_pct": 78.95,
+        "par_up_dnii_usd_b": -33.02,
+        "par_dn_dnii_usd_b": 33.02
+      },
+      {
+        "tau_yr": 5.0,
+        "beta": 0.8,
+        "sys_worst_deve_usd_b": -782.37,
+        "sys_worst_deve_pct_t1": -33.67,
+        "outlier_count": 3163,
+        "outlier_pct_banks": 74.13,
+        "outlier_asset_pct": 90.13,
+        "par_up_dnii_usd_b": -74.26,
+        "par_dn_dnii_usd_b": 74.26
+      }
+    ]
+  },
+  "top_10_us_banks": [
+    {
+      "cert": 628,
+      "name": "JPMORGAN CHASE BANK NA",
+      "state": "OH",
+      "asset_usd_b": 4174.63,
+      "t1_usd_b": 296.41,
+      "dur_a_yr": 2.51,
+      "dur_l_yr": 1.48,
+      "dur_gap_yr": 0.92,
+      "par_up_deve_usd_b": -45.28,
+      "steepener_deve_usd_b": -88.59,
+      "worst_deve_pct_t1": -29.89,
+      "par_up_dnii_usd_b": 2.38
+    },
+    {
+      "cert": 3510,
+      "name": "BANK OF AMERICA NA",
+      "state": "NC",
+      "asset_usd_b": 2657.39,
+      "t1_usd_b": 183.95,
+      "dur_a_yr": 4.27,
+      "dur_l_yr": 1.62,
+      "dur_gap_yr": 2.69,
+      "par_up_deve_usd_b": -103.62,
+      "steepener_deve_usd_b": -124.88,
+      "worst_deve_pct_t1": -67.89,
+      "par_up_dnii_usd_b": -4.69
+    },
+    {
+      "cert": 7213,
+      "name": "CITIBANK NATIONAL ASSN",
+      "state": "SD",
+      "asset_usd_b": 2018.87,
+      "t1_usd_b": 153.68,
+      "dur_a_yr": 2.15,
+      "dur_l_yr": 1.46,
+      "dur_gap_yr": 0.66,
+      "par_up_deve_usd_b": -15.48,
+      "steepener_deve_usd_b": -40.56,
+      "worst_deve_pct_t1": -26.39,
+      "par_up_dnii_usd_b": 3.75
+    },
+    {
+      "cert": 3511,
+      "name": "WELLS FARGO BANK NA",
+      "state": "SD",
+      "asset_usd_b": 1914.65,
+      "t1_usd_b": 143.44,
+      "dur_a_yr": 4.28,
+      "dur_l_yr": 1.62,
+      "dur_gap_yr": 2.7,
+      "par_up_deve_usd_b": -74.08,
+      "steepener_deve_usd_b": -105.44,
+      "worst_deve_pct_t1": -73.51,
+      "par_up_dnii_usd_b": 2.09
+    },
+    {
+      "cert": 33124,
+      "name": "GOLDMAN SACHS BANK USA",
+      "state": "NY",
+      "asset_usd_b": 789.72,
+      "t1_usd_b": 54.54,
+      "dur_a_yr": 1.81,
+      "dur_l_yr": 1.2,
+      "dur_gap_yr": 0.47,
+      "par_up_deve_usd_b": -3.95,
+      "steepener_deve_usd_b": -11.29,
+      "worst_deve_pct_t1": -20.69,
+      "par_up_dnii_usd_b": 0.79
+    },
+    {
+      "cert": 6548,
+      "name": "U S BANK NATIONAL ASSN",
+      "state": "OH",
+      "asset_usd_b": 685.33,
+      "t1_usd_b": 64.0,
+      "dur_a_yr": 4.45,
+      "dur_l_yr": 1.55,
+      "dur_gap_yr": 2.98,
+      "par_up_deve_usd_b": -30.47,
+      "steepener_deve_usd_b": -39.49,
+      "worst_deve_pct_t1": -61.71,
+      "par_up_dnii_usd_b": 0.21
+    },
+    {
+      "cert": 4297,
+      "name": "CAPITAL ONE NATIONAL ASSN",
+      "state": "VA",
+      "asset_usd_b": 661.46,
+      "t1_usd_b": 65.49,
+      "dur_a_yr": 2.36,
+      "dur_l_yr": 1.41,
+      "dur_gap_yr": 1.1,
+      "par_up_deve_usd_b": -10.77,
+      "steepener_deve_usd_b": -16.4,
+      "worst_deve_pct_t1": -25.04,
+      "par_up_dnii_usd_b": 1.8
+    },
+    {
+      "cert": 6384,
+      "name": "PNC BANK NATIONAL ASSN",
+      "state": "DE",
+      "asset_usd_b": 622.2,
+      "t1_usd_b": 54.22,
+      "dur_a_yr": 3.77,
+      "dur_l_yr": 1.56,
+      "dur_gap_yr": 2.29,
+      "par_up_deve_usd_b": -21.38,
+      "steepener_deve_usd_b": -26.48,
+      "worst_deve_pct_t1": -48.85,
+      "par_up_dnii_usd_b": -0.22
+    },
+    {
+      "cert": 9846,
+      "name": "TRUIST BANK",
+      "state": "NC",
+      "asset_usd_b": 546.61,
+      "t1_usd_b": 51.39,
+      "dur_a_yr": 4.21,
+      "dur_l_yr": 1.64,
+      "dur_gap_yr": 2.64,
+      "par_up_deve_usd_b": -20.78,
+      "steepener_deve_usd_b": -28.46,
+      "worst_deve_pct_t1": -55.38,
+      "par_up_dnii_usd_b": 0.56
+    },
+    {
+      "cert": 32992,
+      "name": "MORGAN STANLEY BANK NA",
+      "state": "UT",
+      "asset_usd_b": 430.13,
+      "t1_usd_b": 42.12,
+      "dur_a_yr": 1.43,
+      "dur_l_yr": 1.36,
+      "dur_gap_yr": 0.05,
+      "par_up_deve_usd_b": 0.35,
+      "steepener_deve_usd_b": -4.64,
+      "worst_deve_pct_t1": -11.02,
+      "par_up_dnii_usd_b": 1.38
+    }
+  ]
+}

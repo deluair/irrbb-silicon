@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "fetched_utc": "2026-12-24T14:40:47Z",
+  "fdic_repdte": "20260930",
+  "fdic_total_api_rows": 4284,
+  "fdic_valid_banks": 4267,
+  "fdic_excluded_rows": 17,
+  "gsw_curve_date": "2026-09-30",
+  "basel_srp31_vintage": "2026-01-01 (BCBS d578 July 2024 USD shocks: Parallel +/-200bp, Short +/-300bp, Long 225bp)",
+  "sources": {
+    "fdic_bankfind_financials": "https://api.fdic.gov/banks/financials?filters=REPDTE:20260930",
+    "federal_reserve_gsw": "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv",
+    "federal_reserve_gsw_raw_sha256": "0f99ff4155d398351baed2413037ef511bd54991757fe27657d446f39d7d3614"
+  },
+  "files": {
+    "data/fdic_call_2026q3.csv": {
+      "bytes": 1427895,
+      "sha256": "fefcfe6c3dc66a1372f05e7043cce60dcf2e94c190dac19b9bf28d6f773e4ea8",
+      "tracked_in_git": true
+    },
+    "data/fed_gsw_2026.csv": {
+      "bytes": 187147,
+      "sha256": "1189da3a25ef0115491425a93cf8e11844e6712ef4492234ecad73c9b19809f4",
+      "tracked_in_git": true
+    },
+    "data/fed_gsw_2026q3.json": {
+      "bytes": 942,
+      "sha256": "272fef9d93c617450ecfc6715af03390bbe6603d8ac7d2ff818fc509732f1dec",
+      "tracked_in_git": true
+    },
+    "data/irrbb_input.bin": {
+      "bytes": 547456,
+      "sha256": "aa060ffdf9cadf77612cfcc4c1b2b678380687020b462f8919dac52301984040",
+      "tracked_in_git": false,
+      "rebuilt_by": "scripts/fetch_data.py --build-input"
+    }
+  }
+}
