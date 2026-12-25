@@ -4,7 +4,7 @@
 
 **Raw Apple Silicon ARM64 + NEON Mach-O kernel for US Banking Sector Asset-Liability Management (ALM) and 2026 Basel SRP31 Interest Rate Risk in the Banking Book (IRRBB).**
 
-`dist/irrbb_arm64` is a **16,632-byte**, zero-dependency standalone macOS ARM64 Mach-O executable emitted directly from pure-Python AArch64+NEON machine-code bytes (`silicon/build_irrbb.py`) — **zero `clang`, zero `as`, zero `ld`, zero `codesign`, zero `libc`, zero `libm`**. It evaluates **879,002 bank-scenario ALM valuations** across **all 4,267 active FDIC-insured US commercial banks and savings institutions** (Q3 2026 Call Reports, **$26.68T** in assets, **$2.32T** in Tier 1 capital) in **0.324 ms** on a single Apple M4 core (**2.71 billion bank-scenario valuations/sec**), matching an independent `numpy`/`scipy` cash-flow oracle to **`4.81e-13`** maximum relative error.
+`dist/irrbb_arm64` is a **16,632-byte**, zero-dependency standalone macOS ARM64 Mach-O executable emitted directly from pure-Python AArch64+NEON machine-code bytes (`silicon/build_irrbb.py`) — **zero `clang`, zero `as`, zero `ld`, zero `codesign`, zero `libc`, zero `libm`**. It evaluates **879,002 bank-scenario ALM valuations** across **all 4,267 active FDIC-insured US commercial banks and savings institutions** (Q3 2026 Call Reports, **$26.68T** in assets, **$2.32T** in Tier 1 capital) in **0.279 ms** on a single Apple M5 Max core (**3.15 billion bank-scenario valuations/sec**), matching an independent `numpy`/`scipy` cash-flow oracle to **`4.81e-13`** maximum relative error.
 
 > **US Regulatory Disclosure:** Effective **1 January 2026** (BCBS d578, July 2024 recalibration), the Basel Committee on Banking Supervision updated the standardized SRP31 USD interest-rate shocks: **Parallel ±200 bp**, **Short ±300 bp**, and **Long 225 bp** (increased from 150 bp). The **United States (Federal Reserve, OCC, FDIC) has not formally adopted the Basel SRP31 standardized outlier threshold (`|ΔEVE| > 15% Tier 1`)** as a binding Pillar 1 rule; US banks and supervisors use it as an industry benchmark alongside interagency IRRBB guidance. All balance-sheet figures below are an **unhedged on-balance-sheet research proxy** constructed from public Call Report maturity buckets, **not** bank-reported internal EVE disclosures.
 
@@ -63,16 +63,16 @@ Moving from runnable deposits ($\tau = 0\text{ y}$) to sticky 5-year core deposi
 
 ## Performance Benchmarks & Binary Receipts
 
-Measured via interleaved 30-rep rounds (5 warmup + 30 rotating-order reps) on **Apple M4 (10-core, 16 GB RAM, macOS 26.7.5, Apple clang 21.0.0)**, recording live hardware `CNTFRQ_EL0` per binary (note: XNU exposes `24 MHz` to `LC_BUILD_VERSION 14.0` raw Mach-O and `1 GHz` virtualized `CNTFRQ_EL0` to clang-linked `minos 26.0` binaries; overflow-safe `(ticks / freq) * 1e9 + ((ticks % freq) * 1e9) / freq` converts every binary identically).
+Measured via interleaved 30-rep rounds (5 warmup + 30 rotating-order reps) on **Apple M5 Max (18-core, 36 GB RAM, macOS 27.3.1, Apple clang 21.0.0)**, recording live hardware `CNTFRQ_EL0` per binary (note: XNU exposes `24 MHz` to `LC_BUILD_VERSION 14.0` raw Mach-O and `1 GHz` virtualized `CNTFRQ_EL0` to clang-linked binaries; overflow-safe `(ticks / freq) * 1e9 + ((ticks % freq) * 1e9) / freq` converts every binary identically).
 
 ![irrbb-silicon benchmark and ALM analysis](assets/irrbb_benchmark.png)
 
 | Implementation | Binary Size | `CNTFRQ_EL0` | Median Compute | p10 – p90 | Speedup vs Baseline | Max Rel Err vs SciPy |
 |---|---:|---:|---:|---:|---:|---:|
-| **Raw ARM64+NEON (`dist/irrbb_arm64`)** | **`16,632 B`** | `24,000,000 Hz` | **`0.324 ms`** | `0.310 – 0.339 ms` | **`1.00×`** | **`4.81e-13`** |
-| **Matched NEON-C (`clang -O3`, `<arm_neon.h>`)** | `33,920 B` | `1,000,000,000 Hz` | `0.339 ms` | `0.320 – 0.343 ms` | `1.05×` faster | `6.66e-13` |
-| **Matched Scalar-C (`clang -O3 -fno-*-vectorize`)** | `33,920 B` | `1,000,000,000 Hz` | `0.771 ms` | `0.747 – 0.787 ms` | **`2.38×` faster** | `6.66e-13` |
-| **Independent Python (`NumPy` + `SciPy`)** | — | `1,000,000,000 Hz` | `3.374 ms` | `3.286 – 3.549 ms` | **`10.41×` faster** | `0.0` (reference) |
+| **Raw ARM64+NEON (`dist/irrbb_arm64`)** | **`16,632 B`** | `24,000,000 Hz` | **`0.279 ms`** | `0.270 – 0.297 ms` | **`1.00×`** | **`4.81e-13`** |
+| **Matched NEON-C (`clang -O3 -mcpu=native`, `<arm_neon.h>`)** | `33,920 B` | `1,000,000,000 Hz` | `0.271 ms` | `0.267 – 0.290 ms` | `0.97×` (`NEON-C` `1.03×` faster) | `6.66e-13` |
+| **Matched Scalar-C (`clang -O3 -mcpu=native -fno-*-vectorize`)** | `33,920 B` | `1,000,000,000 Hz` | `0.651 ms` | `0.619 – 0.674 ms` | **`2.33×` faster** | `6.66e-13` |
+| **Independent Python (`NumPy` + `SciPy`)** | — | `1,000,000,000 Hz` | `1.646 ms` | `1.598 – 1.728 ms` | **`5.90×` faster** | `0.0` (reference) |
 
 - **Workload per run:** `4,267` banks × (`6` Basel SRP31 shocks + `50` custom parallel/twist stress shocks + `25 × 6` behavioral NMD sweep cells) = **`879,002` bank-scenario valuations** + baseline EVE, Macaulay/Modified Duration, Duration Gap, Convexity, and 12-month ΔNII.
 - **ARM64+NEON kernel audit (`otool -tvj dist/irrbb_arm64`):** `1,608` instructions (`6,432 B` code, `384 B` rodata), **`284` genuine 128-bit NEON `.2d` FP64 instructions** + **`36` NEON `.16b` instructions**, **`0` `x18` references**, **`0` SP/XZR misuse**, **`nm -u` empty**, **`codesign -vvv` valid**.
@@ -131,8 +131,8 @@ bash scripts/verify.sh
 4. **Uniform Sector-Wide Behavioral NMD Assumptions:** In practice, deposit beta and core NMD maturity vary sharply by institution type (retail community branch networks vs. uninsured corporate/VC treasury deposits, e.g., SVB in 2023). Our 5 × 5 `(tau, beta)` sweep maps this sensitivity across the sector rather than estimating bank-specific historical deposit betas from multi-year panels.
 5. **2026 Basel Shock Vintage vs. US Supervisory Adoption:** We implement the updated `2026-01-01` Basel SRP31 USD shocks (BCBS d578, with Long shock raised from `150 bp` to `225 bp`) and the `15% Tier 1` EVE outlier test. US federal banking agencies have not formally adopted SRP31 as a binding Pillar 1 capital rule.
 6. **Where Raw ARM64+NEON Loses to Compiled C / Higher-Level Toolchains:**
-   - **Small edge over hand-tuned NEON-C (`1.05×`):** Against `clang -O3` with explicit `<arm_neon.h>` intrinsics (`0.339 ms`), hand-emitted ARM64+NEON (`0.324 ms`) wins by only ~5%. On compute-bound loops this regular, LLVM's instruction scheduler is already near optimal on Apple M4; the primary engineering payoff of raw Mach-O emission here is zero toolchain/runtime footprint (`16.6 KB`, zero libc/libm) rather than a 5× speedup over NEON-C.
-   - **Wall-clock floor:** At `0.324 ms` kernel compute time, macOS `posix_spawn` + Mach-O load + disk write (`~3.4 ms` wall-clock) dominates single-shot CLI invocations by ~10×. For interactive multi-thousand-scenario sweeps, linking as a persistent service or batching scenarios inside one invocation is strictly superior.
+   - **Matched NEON-C (`-O3 -mcpu=native`) slightly edges raw ARM64+NEON (`0.271 ms` vs `0.279 ms`, `1.03×` faster):** When compiled with `-O3 -mcpu=native` and explicit `<arm_neon.h>` intrinsics on Apple M5 Max, Apple LLVM's microarchitecture-tuned scheduler slightly outperforms our hand-emitted ARM64+NEON loop by ~3% (`0.97×` relative speed). On compute-bound loops this regular, LLVM is already near optimal on native Apple Silicon; the primary engineering payoff of raw Mach-O emission here is zero toolchain/runtime footprint (`16.6 KB`, zero `clang`/`ld`/`libc`/`libm`) and deterministic binary emission rather than beating `-mcpu=native` NEON-C.
+   - **Wall-clock floor:** At `0.279 ms` kernel compute time, macOS `posix_spawn` + Mach-O load + disk write (`~2.46 ms` wall-clock) dominates single-shot CLI invocations by ~9×. For interactive multi-thousand-scenario sweeps, linking as a persistent service or batching scenarios inside one invocation is strictly superior.
    - **Portability & Maintainability:** `dist/irrbb_arm64` runs exclusively on macOS Apple Silicon (`arm64` Darwin XNU). Cross-platform deployments (Linux x86_64/arm64, Windows) should use the matched portable C implementation in [baselines/c/irrbb_c_simd.c](baselines/c/irrbb_c_simd.c).
 
 ---
@@ -146,8 +146,8 @@ irrbb-silicon/
 │   └── irrbb_benchmark.png        # 4-panel dark-mode benchmark & ALM analytical figure
 ├── baselines/
 │   ├── c/
-│   │   ├── irrbb_c.c              # Matched Scalar-C baseline (-fno-tree-vectorize -fno-slp-vectorize)
-│   │   └── irrbb_c_simd.c         # Matched NEON-C baseline (<arm_neon.h>, -O3)
+│   │   ├── irrbb_c.c              # Matched Scalar-C baseline (-O3 -mcpu=native -fno-*-vectorize)
+│   │   └── irrbb_c_simd.c         # Matched NEON-C baseline (<arm_neon.h>, -O3 -mcpu=native)
 │   └── python/
 │       └── oracle.py              # Independent NumPy/SciPy ALM reference oracle
 ├── data/

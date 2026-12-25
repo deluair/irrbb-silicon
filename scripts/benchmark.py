@@ -291,6 +291,7 @@ def main() -> None:
             },
             "c_neon_simd": {
                 "path": "build/irrbb_c_simd",
+                "cflags": "-O3 -mcpu=native -Wall -Wextra -Werror",
                 "bytes": BIN_SIMD.stat().st_size,
                 "sha256": sha256_file(BIN_SIMD),
                 "cntfrq_hz": freqs["c_neon_simd"],
@@ -298,6 +299,7 @@ def main() -> None:
             },
             "c_scalar": {
                 "path": "build/irrbb_c_scalar",
+                "cflags": "-O3 -mcpu=native -fno-tree-vectorize -fno-slp-vectorize -Wall -Wextra -Werror",
                 "bytes": BIN_SCALAR.stat().st_size,
                 "sha256": sha256_file(BIN_SCALAR),
                 "cntfrq_hz": freqs["c_scalar"],
@@ -375,11 +377,11 @@ def main() -> None:
         f"| {b['arm64_valuations_per_sec']/1e6:.2f}M bank-scenarios/s"
     )
     print(
-        f"  NEON-C -O3 : {b['c_neon_simd_compute']['median_ms']:.3f} ms "
+        f"  NEON-C (-O3 -mcpu=native): {b['c_neon_simd_compute']['median_ms']:.3f} ms "
         f"(ARM64 vs NEON-C = {b['speedup_arm64_vs_neon_c']:.2f}x)"
     )
     print(
-        f"  Scalar-C   : {b['c_scalar_compute']['median_ms']:.3f} ms "
+        f"  Scalar-C (-O3 -mcpu=native -fno-vec): {b['c_scalar_compute']['median_ms']:.3f} ms "
         f"(ARM64 vs Scalar-C = {b['speedup_arm64_vs_scalar_c']:.2f}x)"
     )
     print(

@@ -59,11 +59,11 @@ fi
 codesign -vvv dist/irrbb_arm64
 echo "  PASS: dist/irrbb_arm64=${BIN_SIZE} B, nm -u empty, codesign valid"
 
-echo "[verify 5/8] Compiling matched NEON-C and Scalar-C baselines..."
+echo "[verify 5/8] Compiling matched NEON-C and Scalar-C baselines (-O3 -mcpu=native)..."
 mkdir -p build
-clang -O3 -fno-tree-vectorize -fno-slp-vectorize -Wall -Wextra -Werror baselines/c/irrbb_c.c -lm -o build/irrbb_c_scalar
-clang -O3 -Wall -Wextra -Werror baselines/c/irrbb_c_simd.c -lm -o build/irrbb_c_simd
-echo "  PASS: C baselines compiled cleanly (-Wall -Wextra -Werror)"
+clang -O3 -mcpu=native -fno-tree-vectorize -fno-slp-vectorize -Wall -Wextra -Werror baselines/c/irrbb_c.c -lm -o build/irrbb_c_scalar
+clang -O3 -mcpu=native -Wall -Wextra -Werror baselines/c/irrbb_c_simd.c -lm -o build/irrbb_c_simd
+echo "  PASS: C baselines compiled cleanly (-O3 -mcpu=native -Wall -Wextra -Werror)"
 
 echo "[verify 6/8] Running full test suite (parity <1e-12, otool audit, Taylor check, exact exit codes)..."
 "$PYTHON" tests/test_irrbb.py

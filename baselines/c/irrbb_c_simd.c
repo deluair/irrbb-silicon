@@ -1,6 +1,6 @@
 /*
  * Matched NEON-C SIMD baseline for US Banking Sector Basel SRP31 (2026) IRRBB ALM.
- * Compile with: clang -O3 baselines/c/irrbb_c_simd.c -lm -o build/irrbb_c_simd
+ * Compile with: clang -O3 -mcpu=native baselines/c/irrbb_c_simd.c -lm -o build/irrbb_c_simd
  *
  * Uses explicit ARM64 NEON float64x2_t intrinsics (<arm_neon.h>) under #if defined(__aarch64__)
  * with portable scalar fallback, running the exact same algorithm, binary I/O format,

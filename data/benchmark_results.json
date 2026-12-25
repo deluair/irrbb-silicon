@@ -1,11 +1,11 @@
 {
-  "generated_utc": "2026-12-24T14:53:41Z",
+  "generated_utc": "2026-12-25T03:16:23Z",
   "machine": {
-    "cpu": "Apple M4",
+    "cpu": "Apple M5 Max",
     "arch": "arm64",
-    "ncpu": 10,
-    "ram_gb": 16.0,
-    "os": "macOS 26.7.5",
+    "ncpu": 18,
+    "ram_gb": 36.0,
+    "os": "macOS 27.3.1",
     "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)"
   },
   "binary_receipts": {
@@ -21,15 +21,17 @@
     },
     "c_neon_simd": {
       "path": "build/irrbb_c_simd",
+      "cflags": "-O3 -mcpu=native -Wall -Wextra -Werror",
       "bytes": 33920,
-      "sha256": "285d7937ca766beffa2ebf83aec0f3c2f05233813ab8231aad14fd4ab15d76e4",
+      "sha256": "9c33d31f6d8f9265964fab789c39b219ef89d87f3f7e5c90f3e8a43d8f68840b",
       "cntfrq_hz": 1000000000,
       "max_rel_err_vs_oracle": 6.655231921115501e-13
     },
     "c_scalar": {
       "path": "build/irrbb_c_scalar",
+      "cflags": "-O3 -mcpu=native -fno-tree-vectorize -fno-slp-vectorize -Wall -Wextra -Werror",
       "bytes": 33920,
-      "sha256": "65e6103c46e06a0210002078af841eba63346a7f1104c7725eeafd298fb4c152",
+      "sha256": "f491a3a2adcddd64510d4e4fdea91eb1239d8991a0d64962333bb9b087079938",
       "cntfrq_hz": 1000000000,
       "max_rel_err_vs_oracle": 6.655231921115501e-13
     },
@@ -46,65 +48,65 @@
     "n_banks": 4267,
     "total_valuations_per_run": 879002,
     "arm64_neon_compute": {
-      "median_ms": 0.32418749999999996,
-      "mean_ms": 0.32572329999999994,
-      "p10_ms": 0.3101035,
-      "p90_ms": 0.33887910000000004,
-      "min_ms": 0.304333,
-      "max_ms": 0.366291
+      "median_ms": 0.279,
+      "mean_ms": 0.2839468666666667,
+      "p10_ms": 0.2695666,
+      "p90_ms": 0.2967288,
+      "min_ms": 0.264666,
+      "max_ms": 0.349125
     },
     "arm64_neon_wall": {
-      "median_ms": 3.440437,
-      "mean_ms": 3.3815236,
-      "p10_ms": 2.4906461,
-      "p90_ms": 4.2025709,
-      "min_ms": 2.288625,
-      "max_ms": 4.777375
+      "median_ms": 2.4586875,
+      "mean_ms": 2.4885527,
+      "p10_ms": 2.1763627999999997,
+      "p90_ms": 2.8914036000000003,
+      "min_ms": 1.991875,
+      "max_ms": 3.109209
     },
     "c_neon_simd_compute": {
-      "median_ms": 0.338922,
-      "mean_ms": 0.3359428333333333,
-      "p10_ms": 0.32033449999999997,
-      "p90_ms": 0.3434936,
-      "min_ms": 0.3143,
-      "max_ms": 0.353877
+      "median_ms": 0.2711165,
+      "mean_ms": 0.2776699333333334,
+      "p10_ms": 0.2668616,
+      "p90_ms": 0.2903989,
+      "min_ms": 0.263015,
+      "max_ms": 0.342294
     },
     "c_neon_simd_wall": {
-      "median_ms": 3.237125,
-      "mean_ms": 3.398509633333333,
-      "p10_ms": 2.5278294,
-      "p90_ms": 4.6179994,
-      "min_ms": 2.311458,
-      "max_ms": 5.334542
+      "median_ms": 2.541021,
+      "mean_ms": 2.5963916999999994,
+      "p10_ms": 2.3423209,
+      "p90_ms": 2.9837712,
+      "min_ms": 2.102167,
+      "max_ms": 3.111959
     },
     "c_scalar_compute": {
-      "median_ms": 0.770627,
-      "mean_ms": 0.7686176333333333,
-      "p10_ms": 0.7473137,
-      "p90_ms": 0.7871295,
-      "min_ms": 0.734672,
-      "max_ms": 0.791707
+      "median_ms": 0.650995,
+      "mean_ms": 0.6498045333333333,
+      "p10_ms": 0.6189305,
+      "p90_ms": 0.674395,
+      "min_ms": 0.599935,
+      "max_ms": 0.740089
     },
     "c_scalar_wall": {
-      "median_ms": 3.8050205,
-      "mean_ms": 4.141434666666666,
-      "p10_ms": 2.9378538,
-      "p90_ms": 6.067092000000001,
-      "min_ms": 2.807417,
-      "max_ms": 6.873542
+      "median_ms": 2.940958,
+      "mean_ms": 2.9267930333333334,
+      "p10_ms": 2.5518581,
+      "p90_ms": 3.1966042000000003,
+      "min_ms": 2.449167,
+      "max_ms": 3.528
     },
     "python_oracle_compute": {
-      "median_ms": 3.3735835,
-      "mean_ms": 3.4038627,
-      "p10_ms": 3.2861334,
-      "p90_ms": 3.5492253,
-      "min_ms": 3.253584,
-      "max_ms": 3.562125
+      "median_ms": 1.646021,
+      "mean_ms": 1.6609873999999998,
+      "p10_ms": 1.5976631000000001,
+      "p90_ms": 1.727766,
+      "min_ms": 1.593875,
+      "max_ms": 1.842291
     },
-    "speedup_arm64_vs_scalar_c": 2.38,
-    "speedup_arm64_vs_neon_c": 1.05,
-    "speedup_arm64_vs_python": 10.41,
-    "arm64_valuations_per_sec": 2711400038.6
+    "speedup_arm64_vs_scalar_c": 2.33,
+    "speedup_arm64_vs_neon_c": 0.97,
+    "speedup_arm64_vs_python": 5.9,
+    "arm64_valuations_per_sec": 3150544802.9
   },
   "sector_summary": {
     "fdic_repdte": "20260930",

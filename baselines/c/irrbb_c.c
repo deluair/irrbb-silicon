@@ -1,6 +1,6 @@
 /*
  * Matched Scalar-C baseline for US Banking Sector Basel SRP31 (2026) IRRBB ALM.
- * Compile with: clang -O3 -fno-tree-vectorize -fno-slp-vectorize baselines/c/irrbb_c.c -lm -o build/irrbb_c_scalar
+ * Compile with: clang -O3 -mcpu=native -fno-tree-vectorize -fno-slp-vectorize baselines/c/irrbb_c.c -lm -o build/irrbb_c_scalar
  *
  * Runs the exact same algorithm, binary I/O format, exit codes (0..7), aliasing guard,
  * finiteness guard, and timer boundaries as dist/irrbb_arm64.

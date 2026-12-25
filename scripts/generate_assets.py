@@ -12,6 +12,7 @@ import json
 import pathlib
 
 import matplotlib
+import matplotlib.ticker as mticker
 import numpy as np
 
 matplotlib.use("Agg")
@@ -80,8 +81,8 @@ def generate_benchmark_chart(data: dict) -> pathlib.Path:
     ax = axes[0, 0]
     labels = [
         "Raw ARM64+NEON\n(zero libc)",
-        "NEON-C\n(clang -O3)",
-        "Scalar-C\n(-fno-vec)",
+        "NEON-C\n(-O3 -mcpu=native)",
+        "Scalar-C\n(-mcpu=native\n-fno-vec)",
         "Python\n(NumPy/SciPy)",
     ]
     meds = [
@@ -112,6 +113,9 @@ def generate_benchmark_chart(data: dict) -> pathlib.Path:
     ax.set_yticklabels(labels, fontsize=9.2, color=fg)
     ax.invert_yaxis()
     ax.set_xscale("log")
+    ax.set_xticks([0.2, 0.5, 1.0, 2.0, 5.0])
+    ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:g}"))
+    ax.xaxis.set_minor_formatter(mticker.NullFormatter())
     ax.set_xlabel("Median Kernel Compute Time (ms, log scale; p10–p90 whiskers)", fontsize=9.2)
     ax.set_title(
         f"Compute Latency ({b['total_valuations_per_run']:,} Bank-Scenario Valuations)",
@@ -123,7 +127,12 @@ def generate_benchmark_chart(data: dict) -> pathlib.Path:
     ax.set_xlim(min(meds) * 0.5, max(meds) * 3.8)
     for i, m in enumerate(meds):
         ratio = m / meds[0]
-        tag = f"{m:.3f} ms  (1.00×)" if i == 0 else f"{m:.3f} ms  ({ratio:.2f}× slower)"
+        if i == 0:
+            tag = f"{m:.3f} ms  (1.00×)"
+        elif ratio >= 1.0:
+            tag = f"{m:.3f} ms  ({ratio:.2f}× slower)"
+        else:
+            tag = f"{m:.3f} ms  ({1.0 / ratio:.2f}× faster)"
         ax.text(max(m, p90s[i]) * 1.12, i, tag, va="center", fontsize=8.8, color=fg, fontweight="bold" if i == 0 else "normal")
 
     # --- Panel 2: 2026 Basel SRP31 6-Scenario Sector ΔEVE (% Tier 1 & $B) ---
