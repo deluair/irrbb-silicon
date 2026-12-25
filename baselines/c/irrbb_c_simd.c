@@ -138,8 +138,8 @@ int main(int argc, char **argv) {
     if (base_tau < 0.0 || base_beta < 0.0 || base_beta > 1.0 || thresh <= 0.0) return 4;
     for (int k = 0; k < 6; ++k) if (t_contract[k] < 0.0) return 4;
     for (int j = 0; j < 5; ++j) if (tau_grid[j] < 0.0 || beta_grid[j] < 0.0 || beta_grid[j] > 1.0) return 4;
-    const double *T1 = in_arr + 14u * (size_t)n_pad;
-    const double *ASSET = in_arr + 15u * (size_t)n_pad;
+    const double *restrict T1 = in_arr + 14u * (size_t)n_pad;
+    const double *restrict ASSET = in_arr + 15u * (size_t)n_pad;
     for (uint32_t i = 0; i < n_banks; ++i) if (T1[i] <= 0.0 || ASSET[i] < 0.0) return 4;
 
     struct stat st_out;
@@ -153,38 +153,38 @@ int main(int argc, char **argv) {
     double *scr = (double *)mmap(NULL, 13u * arr_bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (scr == MAP_FAILED) return 6;
 
-    const double *A[6], *L[6];
-    double *G[6], *deve_c_basel[6];
+    const double *restrict A[6], *restrict L[6];
+    double *restrict G[6], *restrict deve_c_basel[6];
     for (int k = 0; k < 6; ++k) {
         A[k] = in_arr + (size_t)k * n_pad;
         L[k] = in_arr + (size_t)(6 + k) * n_pad;
         G[k] = scr + (size_t)k * n_pad;
         deve_c_basel[k] = scr + (size_t)(6 + k) * n_pad;
     }
-    const double *D_nib = in_arr + 12u * (size_t)n_pad;
-    const double *D_ib = in_arr + 13u * (size_t)n_pad;
-    double *bank_max_abs = scr + 12u * (size_t)n_pad;
+    const double *restrict D_nib = in_arr + 12u * (size_t)n_pad;
+    const double *restrict D_ib = in_arr + 13u * (size_t)n_pad;
+    double *restrict bank_max_abs = scr + 12u * (size_t)n_pad;
 
-    double *sys_scen_deve = (double *)(out_ptr + 128);
-    uint32_t *sys_scen_outliers = (uint32_t *)(out_ptr + 576);
-    double *sys_basel_dnii = (double *)(out_ptr + 800);
-    double *sweep_deve_sum = (double *)(out_ptr + 848);
-    uint32_t *sweep_outlier_cnt = (uint32_t *)(out_ptr + 1048);
-    double *sweep_outlier_assets = (double *)(out_ptr + 1152);
-    double *sweep_par_up_dnii = (double *)(out_ptr + 1352);
-    double *sweep_par_dn_dnii = (double *)(out_ptr + 1552);
+    double *restrict sys_scen_deve = (double *)(out_ptr + 128);
+    uint32_t *restrict sys_scen_outliers = (uint32_t *)(out_ptr + 576);
+    double *restrict sys_basel_dnii = (double *)(out_ptr + 800);
+    double *restrict sweep_deve_sum = (double *)(out_ptr + 848);
+    uint32_t *restrict sweep_outlier_cnt = (uint32_t *)(out_ptr + 1048);
+    double *restrict sweep_outlier_assets = (double *)(out_ptr + 1152);
+    double *restrict sweep_par_up_dnii = (double *)(out_ptr + 1352);
+    double *restrict sweep_par_dn_dnii = (double *)(out_ptr + 1552);
 
     double *out_banks = (double *)(out_ptr + OUTPUT_BANK_OFFSET);
-    double *bank_base_eve = out_banks + 0u * (size_t)n_pad;
-    double *bank_dur_a = out_banks + 1u * (size_t)n_pad;
-    double *bank_dur_l = out_banks + 2u * (size_t)n_pad;
-    double *bank_dur_gap = out_banks + 3u * (size_t)n_pad;
-    double *bank_conv_a = out_banks + 4u * (size_t)n_pad;
-    double *bank_conv_l = out_banks + 5u * (size_t)n_pad;
-    double *bank_worst_deve = out_banks + 6u * (size_t)n_pad;
-    double *bank_worst_pct_t1 = out_banks + 7u * (size_t)n_pad;
-    double *bank_max_abs_pct_t1 = out_banks + 8u * (size_t)n_pad;
-    double *bank_deve_basel[6], *bank_dnii_basel[6];
+    double *restrict bank_base_eve = out_banks + 0u * (size_t)n_pad;
+    double *restrict bank_dur_a = out_banks + 1u * (size_t)n_pad;
+    double *restrict bank_dur_l = out_banks + 2u * (size_t)n_pad;
+    double *restrict bank_dur_gap = out_banks + 3u * (size_t)n_pad;
+    double *restrict bank_conv_a = out_banks + 4u * (size_t)n_pad;
+    double *restrict bank_conv_l = out_banks + 5u * (size_t)n_pad;
+    double *restrict bank_worst_deve = out_banks + 6u * (size_t)n_pad;
+    double *restrict bank_worst_pct_t1 = out_banks + 7u * (size_t)n_pad;
+    double *restrict bank_max_abs_pct_t1 = out_banks + 8u * (size_t)n_pad;
+    double *restrict bank_deve_basel[6], *restrict bank_dnii_basel[6];
     for (int s = 0; s < 6; ++s) {
         bank_deve_basel[s] = out_banks + (size_t)(9 + s) * n_pad;
         bank_dnii_basel[s] = out_banks + (size_t)(15 + s) * n_pad;
@@ -251,8 +251,8 @@ int main(int argc, char **argv) {
 
     /* Kernel 2A: NEON G = A - L */
     for (int k = 0; k < 6; ++k) {
-        const double *ak = A[k], *lk = L[k];
-        double *gk = G[k];
+        const double *restrict ak = A[k], *restrict lk = L[k];
+        double *restrict gk = G[k];
 #if defined(__aarch64__)
         for (uint32_t i = 0; i < n_pad; i += 2) {
             vst1q_f64(gk + i, vsubq_f64(vld1q_f64(ak + i), vld1q_f64(lk + i)));
@@ -338,10 +338,11 @@ int main(int argc, char **argv) {
         float64x2_t vc4 = vdupq_n_f64(dp_contract[s][4]), vc5 = vdupq_n_f64(dp_contract[s][5]);
         float64x2_t vcn = vdupq_n_f64(dp_nib_base[s]), vci = vdupq_n_f64(dp_ib_base[s]);
         float64x2_t vsum = vzero;
+        uint64x2_t vocnt = vdupq_n_u64(0), vocnt2 = vdupq_n_u64(0);
         int64_t ocnt = 0;
 
         if (s < 6) {
-            double *dcb = deve_c_basel[s], *bdb = bank_deve_basel[s];
+            double *restrict dcb = deve_c_basel[s], *restrict bdb = bank_deve_basel[s];
             for (uint32_t i = 0; i < n_even; i += 2) {
                 float64x2_t dc = vmulq_f64(vld1q_f64(G[0] + i), vc0);
                 dc = vfmaq_f64(dc, vld1q_f64(G[1] + i), vc1);
@@ -356,8 +357,9 @@ int main(int argc, char **argv) {
                 vst1q_f64(bank_max_abs + i, vmaxq_f64(vld1q_f64(bank_max_abs + i), vabsq_f64(dv)));
                 vsum = vaddq_f64(vsum, dv);
                 uint64x2_t om = vcgtq_f64(vmulq_f64(vld1q_f64(T1 + i), vnth), dv);
-                ocnt -= (int64_t)vgetq_lane_u64(om, 0) + (int64_t)vgetq_lane_u64(om, 1);
+                vocnt = vsubq_u64(vocnt, om);
             }
+            ocnt = (int64_t)(vgetq_lane_u64(vocnt, 0) + vgetq_lane_u64(vocnt, 1));
             double ssum = vaddvq_f64(vsum);
             if (n_banks & 1u) {
                 uint32_t i = n_even;
@@ -398,9 +400,11 @@ int main(int argc, char **argv) {
                 vsum2 = vaddq_f64(vsum2, d1);
                 uint64x2_t m0 = vcgtq_f64(vmulq_f64(vld1q_f64(T1 + i), vnth), d0);
                 uint64x2_t m1 = vcgtq_f64(vmulq_f64(vld1q_f64(T1 + i + 2), vnth), d1);
-                ocnt -= (int64_t)vgetq_lane_u64(m0, 0) + (int64_t)vgetq_lane_u64(m0, 1) +
-                        (int64_t)vgetq_lane_u64(m1, 0) + (int64_t)vgetq_lane_u64(m1, 1);
+                vocnt = vsubq_u64(vocnt, m0);
+                vocnt2 = vsubq_u64(vocnt2, m1);
             }
+            vocnt = vaddq_u64(vocnt, vocnt2);
+            ocnt = (int64_t)(vgetq_lane_u64(vocnt, 0) + vgetq_lane_u64(vocnt, 1));
             vsum = vaddq_f64(vsum, vsum2);
             double ssum = vaddvq_f64(vsum);
             for (; i < n_banks; ++i) {
@@ -439,7 +443,7 @@ int main(int argc, char **argv) {
         double w0 = 0.875 * dr_eff_b0[s], w1 = 0.375 * dr_eff_b1[s], wb = -base_beta * dr_eff_bon[s];
 #if defined(__aarch64__)
         float64x2_t vw0 = vdupq_n_f64(w0), vw1 = vdupq_n_f64(w1), vwb = vdupq_n_f64(wb), vs = vzero;
-        double *dst = bank_dnii_basel[s];
+        double *restrict dst = bank_dnii_basel[s];
         for (uint32_t i = 0; i < n_even; i += 2) {
             float64x2_t v = vfmaq_f64(vfmaq_f64(vmulq_f64(vld1q_f64(G[0] + i), vw0),
                                                 vld1q_f64(G[1] + i), vw1),
@@ -473,7 +477,7 @@ int main(int argc, char **argv) {
         float64x2_t vth = vdupq_n_f64(thresh);
         float64x2_t va = vzero, vt = vzero, vb = vzero, vw = vzero, voa = vzero;
         float64x2_t vg0 = vzero, vg1 = vzero, vdib = vzero;
-        int64_t oa = 0, oab = 0;
+        uint64x2_t voa_cnt = vdupq_n_u64(0), voab_cnt = vdupq_n_u64(0);
         for (uint32_t i = 0; i < n_even; i += 2) {
             float64x2_t t1v = vld1q_f64(T1 + i), assv = vld1q_f64(ASSET + i);
             float64x2_t bv = vld1q_f64(bank_base_eve + i), wv = vld1q_f64(bank_worst_deve + i);
@@ -487,14 +491,15 @@ int main(int argc, char **argv) {
             vdib = vaddq_f64(vdib, vld1q_f64(D_ib + i));
             uint64x2_t madv = vcgtq_f64(vmulq_f64(t1v, vnth), wv);
             voa = vaddq_f64(voa, vbslq_f64(madv, assv, vzero));
-            oa -= (int64_t)vgetq_lane_u64(madv, 0) + (int64_t)vgetq_lane_u64(madv, 1);
+            voa_cnt = vsubq_u64(voa_cnt, madv);
             uint64x2_t mabs = vcgtq_f64(mv, vmulq_f64(t1v, vth));
-            oab -= (int64_t)vgetq_lane_u64(mabs, 0) + (int64_t)vgetq_lane_u64(mabs, 1);
+            voab_cnt = vsubq_u64(voab_cnt, mabs);
         }
         sys_assets = vaddvq_f64(va); sys_t1 = vaddvq_f64(vt); sys_beve = vaddvq_f64(vb);
         sys_wdeve = vaddvq_f64(vw); sys_oassets = vaddvq_f64(voa);
         g0_sum = vaddvq_f64(vg0); g1_sum = vaddvq_f64(vg1); dib_sum = vaddvq_f64(vdib);
-        out_adv = (uint32_t)oa; out_abs = (uint32_t)oab;
+        out_adv = (uint32_t)(vgetq_lane_u64(voa_cnt, 0) + vgetq_lane_u64(voa_cnt, 1));
+        out_abs = (uint32_t)(vgetq_lane_u64(voab_cnt, 0) + vgetq_lane_u64(voab_cnt, 1));
         if (n_banks & 1u) {
             uint32_t i = n_even;
             bank_worst_pct_t1[i] = bank_worst_deve[i] / T1[i];
@@ -541,9 +546,30 @@ int main(int argc, char **argv) {
                 vn[s] = vdupq_n_f64(dp_nib_t[s]);
                 vi[s] = vdupq_n_f64(dp_ib_t[s]);
             }
-            float64x2_t vdsum = vzero, voass = vzero;
-            int64_t ocnt = 0;
-            for (uint32_t i = 0; i < n_even; i += 2) {
+            float64x2_t vdsum = vzero, vdsum2 = vzero, voass = vzero, voass2 = vzero;
+            uint64x2_t vocnt = vdupq_n_u64(0), vocnt2 = vdupq_n_u64(0);
+            uint32_t i = 0;
+            for (; i + 4 <= n_even; i += 4) {
+                float64x2_t dn0 = vld1q_f64(D_nib + i), dn1 = vld1q_f64(D_nib + i + 2);
+                float64x2_t di0 = vld1q_f64(D_ib + i), di1 = vld1q_f64(D_ib + i + 2);
+                float64x2_t w0 = vfmaq_f64(vfmaq_f64(vld1q_f64(deve_c_basel[0] + i), dn0, vn[0]), di0, vi[0]);
+                float64x2_t w1 = vfmaq_f64(vfmaq_f64(vld1q_f64(deve_c_basel[0] + i + 2), dn1, vn[0]), di1, vi[0]);
+                for (int s = 1; s < 6; ++s) {
+                    float64x2_t v0 = vfmaq_f64(vfmaq_f64(vld1q_f64(deve_c_basel[s] + i), dn0, vn[s]), di0, vi[s]);
+                    float64x2_t v1 = vfmaq_f64(vfmaq_f64(vld1q_f64(deve_c_basel[s] + i + 2), dn1, vn[s]), di1, vi[s]);
+                    w0 = vminq_f64(w0, v0);
+                    w1 = vminq_f64(w1, v1);
+                }
+                vdsum = vaddq_f64(vdsum, w0);
+                vdsum2 = vaddq_f64(vdsum2, w1);
+                uint64x2_t om0 = vcgtq_f64(vmulq_f64(vld1q_f64(T1 + i), vnth), w0);
+                uint64x2_t om1 = vcgtq_f64(vmulq_f64(vld1q_f64(T1 + i + 2), vnth), w1);
+                voass = vaddq_f64(voass, vbslq_f64(om0, vld1q_f64(ASSET + i), vzero));
+                voass2 = vaddq_f64(voass2, vbslq_f64(om1, vld1q_f64(ASSET + i + 2), vzero));
+                vocnt = vsubq_u64(vocnt, om0);
+                vocnt2 = vsubq_u64(vocnt2, om1);
+            }
+            for (; i < n_even; i += 2) {
                 float64x2_t dn = vld1q_f64(D_nib + i), di = vld1q_f64(D_ib + i);
                 float64x2_t w = vfmaq_f64(vfmaq_f64(vld1q_f64(deve_c_basel[0] + i), dn, vn[0]), di, vi[0]);
                 for (int s = 1; s < 6; ++s) {
@@ -553,8 +579,12 @@ int main(int argc, char **argv) {
                 vdsum = vaddq_f64(vdsum, w);
                 uint64x2_t om = vcgtq_f64(vmulq_f64(vld1q_f64(T1 + i), vnth), w);
                 voass = vaddq_f64(voass, vbslq_f64(om, vld1q_f64(ASSET + i), vzero));
-                ocnt -= (int64_t)vgetq_lane_u64(om, 0) + (int64_t)vgetq_lane_u64(om, 1);
+                vocnt = vsubq_u64(vocnt, om);
             }
+            vdsum = vaddq_f64(vdsum, vdsum2);
+            voass = vaddq_f64(voass, voass2);
+            vocnt = vaddq_u64(vocnt, vocnt2);
+            int64_t ocnt = (int64_t)(vgetq_lane_u64(vocnt, 0) + vgetq_lane_u64(vocnt, 1));
             double dsum = vaddvq_f64(vdsum), oass = vaddvq_f64(voass);
             if (n_banks & 1u) {
                 uint32_t i = n_even;

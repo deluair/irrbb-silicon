@@ -477,6 +477,23 @@ class Arm64Asm:
         assert imm_bytes >= 0 and imm_bytes % 16 == 0 and (imm_bytes // 16) <= 0xFFF
         self.emit(0x3D800000 | ((imm_bytes // 16) << 10) | (_gpr(rn, allow_sp_or_zr=True) << 5) | _vreg(vt))
 
+    def ldr_q_post(self, vt: int, rn: int, simm9: int) -> None:
+        """LDR Qt, [Xn], #simm9 (post-index 128-bit load)."""
+        assert -256 <= simm9 <= 255
+        self.emit(0x3CC00400 | ((simm9 & 0x1FF) << 12) | (_gpr(rn, allow_sp_or_zr=True) << 5) | _vreg(vt))
+
+    def ldp_q_post(self, vt1: int, vt2: int, rn: int, simm_bytes: int) -> None:
+        """LDP Qt1, Qt2, [Xn], #simm (post-index 256-bit pair load)."""
+        assert simm_bytes % 16 == 0 and -1024 <= simm_bytes <= 1008
+        imm7 = (simm_bytes // 16) & 0x7F
+        self.emit(
+            0xACC00000
+            | (imm7 << 15)
+            | (_vreg(vt2) << 10)
+            | (_gpr(rn, allow_sp_or_zr=True) << 5)
+            | _vreg(vt1)
+        )
+
     def ldr_q_reg(self, vt: int, rn: int, rm: int) -> None:
         """LDR Qt, [Xn, Xm] (byte offset in Xm)."""
         self.emit(0x3CE06800 | (_gpr(rm) << 16) | (_gpr(rn) << 5) | _vreg(vt))
@@ -498,8 +515,16 @@ class Arm64Asm:
         self.emit(0x4EA01C00 | (_vreg(vn) << 16) | (_vreg(vn) << 5) | _vreg(vd))
 
     def zero_q(self, vd: int) -> None:
-        """EOR Vd.16B, Vd.16B, Vd.16B"""
-        self.emit(0x6E201C00 | (_vreg(vd) << 16) | (_vreg(vd) << 5) | _vreg(vd))
+        """MOVI Vd.2D, #0 (dependency-breaking Apple Silicon zero idiom; avoids eor.16b stall)."""
+        self.emit(0x6F00E400 | _vreg(vd))
+
+    def add_2d(self, vd: int, vn: int, vm: int) -> None:
+        """ADD Vd.2D, Vn.2D, Vm.2D (64-bit integer lane add)."""
+        self.emit(0x4EE08400 | (_vreg(vm) << 16) | (_vreg(vn) << 5) | _vreg(vd))
+
+    def sub_2d(self, vd: int, vn: int, vm: int) -> None:
+        """SUB Vd.2D, Vn.2D, Vm.2D (64-bit integer lane subtract)."""
+        self.emit(0x6EE08400 | (_vreg(vm) << 16) | (_vreg(vn) << 5) | _vreg(vd))
 
     def fadd_2d(self, vd: int, vn: int, vm: int) -> None:
         self.emit(0x4E60D400 | (_vreg(vm) << 16) | (_vreg(vn) << 5) | _vreg(vd))

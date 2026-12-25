@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-25T03:16:23Z",
+  "generated_utc": "2026-12-25T14:03:41Z",
   "machine": {
     "cpu": "Apple M5 Max",
     "arch": "arm64",
@@ -12,10 +12,10 @@
     "arm64_neon": {
       "path": "dist/irrbb_arm64",
       "bytes": 16632,
-      "sha256": "1f8d2cdc63c1b80f31103112ffd0152e1ced8dc8472cbe5d86ac027e45193fa5",
-      "instruction_count": 1608,
-      "neon_2d_count": 284,
-      "neon_16b_count": 36,
+      "sha256": "be32c2f7143ebd7e7efb94b366d38c381183bd98a8db35ecc674b5de3264bf04",
+      "instruction_count": 1564,
+      "neon_2d_count": 316,
+      "neon_16b_count": 14,
       "cntfrq_hz": 24000000,
       "max_rel_err_vs_oracle": 4.80782080813924e-13
     },
@@ -23,7 +23,7 @@
       "path": "build/irrbb_c_simd",
       "cflags": "-O3 -mcpu=native -Wall -Wextra -Werror",
       "bytes": 33920,
-      "sha256": "9c33d31f6d8f9265964fab789c39b219ef89d87f3f7e5c90f3e8a43d8f68840b",
+      "sha256": "5cae4459f24d6ac117a3c18efeab5365a28a3bf7f13037c107d65efad3d2cbed",
       "cntfrq_hz": 1000000000,
       "max_rel_err_vs_oracle": 6.655231921115501e-13
     },
@@ -48,65 +48,65 @@
     "n_banks": 4267,
     "total_valuations_per_run": 879002,
     "arm64_neon_compute": {
-      "median_ms": 0.279,
-      "mean_ms": 0.2839468666666667,
-      "p10_ms": 0.2695666,
-      "p90_ms": 0.2967288,
-      "min_ms": 0.264666,
-      "max_ms": 0.349125
+      "median_ms": 0.268708,
+      "mean_ms": 0.26840383333333334,
+      "p10_ms": 0.261675,
+      "p90_ms": 0.2755208,
+      "min_ms": 0.254083,
+      "max_ms": 0.279666
     },
     "arm64_neon_wall": {
-      "median_ms": 2.4586875,
-      "mean_ms": 2.4885527,
-      "p10_ms": 2.1763627999999997,
-      "p90_ms": 2.8914036000000003,
-      "min_ms": 1.991875,
-      "max_ms": 3.109209
+      "median_ms": 2.4925414999999997,
+      "mean_ms": 2.460461066666667,
+      "p10_ms": 2.2156292000000004,
+      "p90_ms": 2.652158,
+      "min_ms": 2.131666,
+      "max_ms": 2.798208
     },
     "c_neon_simd_compute": {
-      "median_ms": 0.2711165,
-      "mean_ms": 0.2776699333333334,
-      "p10_ms": 0.2668616,
-      "p90_ms": 0.2903989,
-      "min_ms": 0.263015,
-      "max_ms": 0.342294
+      "median_ms": 0.281792,
+      "mean_ms": 0.2815451666666667,
+      "p10_ms": 0.2728244,
+      "p90_ms": 0.2887081,
+      "min_ms": 0.269534,
+      "max_ms": 0.291843
     },
     "c_neon_simd_wall": {
-      "median_ms": 2.541021,
-      "mean_ms": 2.5963916999999994,
-      "p10_ms": 2.3423209,
-      "p90_ms": 2.9837712,
-      "min_ms": 2.102167,
-      "max_ms": 3.111959
+      "median_ms": 2.5010624999999997,
+      "mean_ms": 2.496487566666667,
+      "p10_ms": 2.2891378,
+      "p90_ms": 2.7057958,
+      "min_ms": 2.212542,
+      "max_ms": 2.823583
     },
     "c_scalar_compute": {
-      "median_ms": 0.650995,
-      "mean_ms": 0.6498045333333333,
-      "p10_ms": 0.6189305,
-      "p90_ms": 0.674395,
-      "min_ms": 0.599935,
-      "max_ms": 0.740089
+      "median_ms": 0.664012,
+      "mean_ms": 0.6637165333333332,
+      "p10_ms": 0.6413272999999999,
+      "p90_ms": 0.6870761999999999,
+      "min_ms": 0.614268,
+      "max_ms": 0.690529
     },
     "c_scalar_wall": {
-      "median_ms": 2.940958,
-      "mean_ms": 2.9267930333333334,
-      "p10_ms": 2.5518581,
-      "p90_ms": 3.1966042000000003,
-      "min_ms": 2.449167,
-      "max_ms": 3.528
+      "median_ms": 2.9215415,
+      "mean_ms": 2.876087500000001,
+      "p10_ms": 2.6649881,
+      "p90_ms": 3.0669622000000003,
+      "min_ms": 2.552875,
+      "max_ms": 3.200917
     },
     "python_oracle_compute": {
-      "median_ms": 1.646021,
-      "mean_ms": 1.6609873999999998,
-      "p10_ms": 1.5976631000000001,
-      "p90_ms": 1.727766,
-      "min_ms": 1.593875,
-      "max_ms": 1.842291
+      "median_ms": 1.688584,
+      "mean_ms": 1.7101916000000004,
+      "p10_ms": 1.6522336,
+      "p90_ms": 1.804041,
+      "min_ms": 1.644958,
+      "max_ms": 1.816416
     },
-    "speedup_arm64_vs_scalar_c": 2.33,
-    "speedup_arm64_vs_neon_c": 0.97,
-    "speedup_arm64_vs_python": 5.9,
-    "arm64_valuations_per_sec": 3150544802.9
+    "speedup_arm64_vs_scalar_c": 2.47,
+    "speedup_arm64_vs_neon_c": 1.05,
+    "speedup_arm64_vs_python": 6.28,
+    "arm64_valuations_per_sec": 3271216338.9
   },
   "sector_summary": {
     "fdic_repdte": "20260930",

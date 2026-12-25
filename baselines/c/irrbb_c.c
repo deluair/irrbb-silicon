@@ -155,8 +155,8 @@ int main(int argc, char **argv) {
     for (int j = 0; j < 5; ++j) {
         if (tau_grid[j] < 0.0 || beta_grid[j] < 0.0 || beta_grid[j] > 1.0) return 4;
     }
-    const double *T1 = in_arr + 14u * (size_t)n_pad;
-    const double *ASSET = in_arr + 15u * (size_t)n_pad;
+    const double *restrict T1 = in_arr + 14u * (size_t)n_pad;
+    const double *restrict ASSET = in_arr + 15u * (size_t)n_pad;
     for (uint32_t i = 0; i < n_banks; ++i) {
         if (T1[i] <= 0.0 || ASSET[i] < 0.0) return 4;
     }
@@ -178,41 +178,41 @@ int main(int argc, char **argv) {
     double *scr = (double *)mmap(NULL, scr_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (scr == MAP_FAILED) return 6;
 
-    const double *A[6], *L[6];
+    const double *restrict A[6], *restrict L[6];
     for (int k = 0; k < 6; ++k) {
         A[k] = in_arr + (size_t)k * n_pad;
         L[k] = in_arr + (size_t)(6 + k) * n_pad;
     }
-    const double *D_nib = in_arr + 12u * (size_t)n_pad;
-    const double *D_ib = in_arr + 13u * (size_t)n_pad;
+    const double *restrict D_nib = in_arr + 12u * (size_t)n_pad;
+    const double *restrict D_ib = in_arr + 13u * (size_t)n_pad;
 
-    double *G[6], *deve_c_basel[6];
+    double *restrict G[6], *restrict deve_c_basel[6];
     for (int k = 0; k < 6; ++k) {
         G[k] = scr + (size_t)k * n_pad;
         deve_c_basel[k] = scr + (size_t)(6 + k) * n_pad;
     }
-    double *bank_max_abs = scr + 12u * (size_t)n_pad;
+    double *restrict bank_max_abs = scr + 12u * (size_t)n_pad;
 
-    double *sys_scen_deve = (double *)(out_ptr + 128);
-    uint32_t *sys_scen_outliers = (uint32_t *)(out_ptr + 576);
-    double *sys_basel_dnii = (double *)(out_ptr + 800);
-    double *sweep_deve_sum = (double *)(out_ptr + 848);
-    uint32_t *sweep_outlier_cnt = (uint32_t *)(out_ptr + 1048);
-    double *sweep_outlier_assets = (double *)(out_ptr + 1152);
-    double *sweep_par_up_dnii = (double *)(out_ptr + 1352);
-    double *sweep_par_dn_dnii = (double *)(out_ptr + 1552);
+    double *restrict sys_scen_deve = (double *)(out_ptr + 128);
+    uint32_t *restrict sys_scen_outliers = (uint32_t *)(out_ptr + 576);
+    double *restrict sys_basel_dnii = (double *)(out_ptr + 800);
+    double *restrict sweep_deve_sum = (double *)(out_ptr + 848);
+    uint32_t *restrict sweep_outlier_cnt = (uint32_t *)(out_ptr + 1048);
+    double *restrict sweep_outlier_assets = (double *)(out_ptr + 1152);
+    double *restrict sweep_par_up_dnii = (double *)(out_ptr + 1352);
+    double *restrict sweep_par_dn_dnii = (double *)(out_ptr + 1552);
 
     double *out_banks = (double *)(out_ptr + OUTPUT_BANK_OFFSET);
-    double *bank_base_eve = out_banks + 0u * (size_t)n_pad;
-    double *bank_dur_a = out_banks + 1u * (size_t)n_pad;
-    double *bank_dur_l = out_banks + 2u * (size_t)n_pad;
-    double *bank_dur_gap = out_banks + 3u * (size_t)n_pad;
-    double *bank_conv_a = out_banks + 4u * (size_t)n_pad;
-    double *bank_conv_l = out_banks + 5u * (size_t)n_pad;
-    double *bank_worst_deve = out_banks + 6u * (size_t)n_pad;
-    double *bank_worst_pct_t1 = out_banks + 7u * (size_t)n_pad;
-    double *bank_max_abs_pct_t1 = out_banks + 8u * (size_t)n_pad;
-    double *bank_deve_basel[6], *bank_dnii_basel[6];
+    double *restrict bank_base_eve = out_banks + 0u * (size_t)n_pad;
+    double *restrict bank_dur_a = out_banks + 1u * (size_t)n_pad;
+    double *restrict bank_dur_l = out_banks + 2u * (size_t)n_pad;
+    double *restrict bank_dur_gap = out_banks + 3u * (size_t)n_pad;
+    double *restrict bank_conv_a = out_banks + 4u * (size_t)n_pad;
+    double *restrict bank_conv_l = out_banks + 5u * (size_t)n_pad;
+    double *restrict bank_worst_deve = out_banks + 6u * (size_t)n_pad;
+    double *restrict bank_worst_pct_t1 = out_banks + 7u * (size_t)n_pad;
+    double *restrict bank_max_abs_pct_t1 = out_banks + 8u * (size_t)n_pad;
+    double *restrict bank_deve_basel[6], *restrict bank_dnii_basel[6];
     for (int s = 0; s < 6; ++s) {
         bank_deve_basel[s] = out_banks + (size_t)(9 + s) * n_pad;
         bank_dnii_basel[s] = out_banks + (size_t)(15 + s) * n_pad;

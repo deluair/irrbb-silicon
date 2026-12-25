@@ -946,28 +946,35 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     asm.ldr_d(3, 21, SCR_CONV_BTAU)
     asm.fmul_d(31, 1, 3)
     asm.dup_2d_lane0(31, 31)
-    # Store e0_btau * base_tau^2 in SCR_BASEL_SCALARS+0 for NIB convexity
-    asm.fmul_d(2, 29, 0)  # e0_btau * base_tau^2
-    asm.str_d(2, 21, SCR_BASEL_SCALARS)
+    # Hoist loop-invariant constants into v10 (e0_btau * base_tau^2) and v9 ([1.0, 1.0])
+    asm.fmul_d(10, 29, 0)  # e0_btau * base_tau^2
+    asm.dup_2d_lane0(10, 10)
+    asm.ldr_d_lit(9, "c_one")
+    asm.dup_2d_lane0(9, 9)
 
-    # Base pointers for output bank arrays: x15 = out_ptr + 1760
+    # Hoist base pointers: x15=out_banks[0], x11=L[0], x12=out_banks[1], x13=out_banks[4]
     asm.add_imm(15, 20, 1760)
+    asm.movz(11, 6)
+    asm.mul(11, 11, 24)
+    asm.add(11, 28, 11)  # L[0] ptr
+    asm.add(12, 15, 24)  # out_banks[1] = bank_dur_a
+    asm.lsl_imm(13, 24, 2)  # 4 * arr_bytes
+    asm.add(13, 15, 13)  # out_banks[4] = bank_conv_a
+
     asm.movz(14, 0)  # byte_off = 0 .. arr_bytes - 16
     asm.label("_k2b_vec_loop")
-    # Zero accumulators: v0=pv_a, v1=num_da, v2=num_ca, v3=pv_l, v4=num_dl, v5=num_cl
-    asm.zero_q(0)
-    asm.zero_q(1)
-    asm.zero_q(2)
-    asm.zero_q(3)
-    asm.zero_q(4)
-    asm.zero_q(5)
-
-    # Accumulate 6 contractual asset & liability buckets in NEON .2d!
+    # Accumulate 6 contractual asset & liability buckets in NEON .2d (k=0 initializes directly, zero eor/movi needed)
     asm.mov(9, 28)  # A[0] ptr
-    asm.movz(10, 6)
-    asm.mul(10, 10, 24)
-    asm.add(10, 28, 10)  # L[0] ptr
-    for k in range(6):
+    asm.mov(10, 11)  # L[0] ptr
+    asm.ldr_q_reg(0, 9, 14)  # pv_a = A[0]
+    asm.ldr_q_reg(3, 10, 14)  # pv_l = L[0]
+    asm.fmul_2d(1, 0, 16)  # num_da = A[0] * dur_c[0]
+    asm.fmul_2d(2, 0, 22)  # num_ca = A[0] * conv_c[0]
+    asm.fmul_2d(4, 3, 16)  # num_dl = L[0] * dur_c[0]
+    asm.fmul_2d(5, 3, 22)  # num_cl = L[0] * conv_c[0]
+    for k in range(1, 6):
+        asm.add(9, 9, 24)
+        asm.add(10, 10, 24)
         asm.ldr_q_reg(6, 9, 14)  # A[k]
         asm.ldr_q_reg(7, 10, 14)  # L[k]
         asm.fadd_2d(0, 0, 6)
@@ -976,9 +983,6 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
         asm.fadd_2d(3, 3, 7)
         asm.fmla_2d(4, 7, 16 + k)
         asm.fmla_2d(5, 7, 22 + k)
-        if k < 5:
-            asm.add(9, 9, 24)
-            asm.add(10, 10, 24)
 
     # Add NMD terms: D_nib @ in_arrays + 12*arr_bytes, D_ib @ +13*arr_bytes
     asm.add(10, 10, 24)  # D_nib ptr (since L[5] was 11*arr_bytes)
@@ -993,20 +997,14 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     asm.fmla_2d(4, 6, 29)
     asm.fmla_2d(4, 7, 30)
     # num_cl += D_nib * (e0_btau * base_tau^2) + D_ib * ((1-beta)*conv_btau)
-    asm.ldr_d(8, 21, SCR_BASEL_SCALARS)
-    asm.dup_2d_lane0(8, 8)
-    asm.fmla_2d(5, 6, 8)
+    asm.fmla_2d(5, 6, 10)
     asm.fmla_2d(5, 7, 31)
 
     # bank_base_eve = pv_a - pv_l -> out_banks[0]
     asm.fsub_2d(8, 0, 3)
     asm.str_q_reg(8, 15, 14)
 
-    # Safe denominators for pv_a > 0 and pv_l > 0 using NEON fcmgt + bsl!
-    asm.ldr_d_lit(9, "c_one")
-    asm.dup_2d_lane0(9, 9)  # v9 = [1.0, 1.0]
-    asm.zero_q(10)  # v10 = [0.0, 0.0]
-
+    # Safe denominators for pv_a > 0 and pv_l > 0 using NEON fcmgt + bsl (v9 = [1.0, 1.0])
     # mask_a = (pv_a > 0) -> v11
     asm.fcmgt_2d_zero(11, 0)
     asm.mov_16b(12, 11)
@@ -1015,15 +1013,12 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     # bank_dur_a = mask_a ? (num_da / safe_pva) : 0.0 -> v13, store out_banks[1]
     asm.fdiv_2d(13, 1, 12)
     asm.and_16b(13, 13, 11)
-    asm.add(9, 15, 24)
-    asm.str_q_reg(13, 9, 14)
+    asm.str_q_reg(13, 12, 14)
 
     # bank_conv_a = mask_a ? (num_ca / safe_pva) : 0.0 -> store out_banks[4]
     asm.fdiv_2d(6, 2, 12)
     asm.and_16b(6, 6, 11)
-    asm.lsl_imm(10, 24, 2)  # 4 * arr_bytes
-    asm.add(10, 15, 10)
-    asm.str_q_reg(6, 10, 14)
+    asm.str_q_reg(6, 13, 14)
 
     # mask_l = (pv_l > 0) -> v14
     asm.fcmgt_2d_zero(14, 3)
@@ -1033,7 +1028,7 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     # bank_dur_l = mask_l ? (num_dl / safe_pvl) : 0.0 -> v7, store out_banks[2]
     asm.fdiv_2d(7, 4, 15)
     asm.and_16b(7, 7, 14)
-    asm.add(9, 9, 24)  # out_banks[2]
+    asm.add(9, 12, 24)  # out_banks[2]
     asm.str_q_reg(7, 9, 14)
 
     # bank_dur_gap = mask_a ? (dur_a - (pv_l / safe_pva) * dur_l) : 0.0 -> store out_banks[3]
@@ -1047,7 +1042,7 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     # bank_conv_l = mask_l ? (num_cl / safe_pvl) : 0.0 -> store out_banks[5]
     asm.fdiv_2d(6, 5, 15)
     asm.and_16b(6, 6, 14)
-    asm.add(10, 10, 24)  # out_banks[5]
+    asm.add(10, 13, 24)  # out_banks[5]
     asm.str_q_reg(6, 10, 14)
 
     asm.add_imm(14, 14, 16)
@@ -1118,8 +1113,9 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     asm.add(7, 6, 24)  # D_ib
     asm.add(8, 7, 24)  # T1
 
-    # Zero scenario sum vector v25, outlier counter x16 = 0
+    # Zero scenario sum vector v25, vector outlier counter v27, scalar outlier counter x16 = 0
     asm.zero_q(25)
+    asm.zero_q(27)
     asm.movz(16, 0)
     asm.lsl_imm(15, 27, 3)  # x15 = n_even * 8 (valid paired byte limit)
 
@@ -1174,20 +1170,20 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     asm.str_q_reg(2, 12, 14)
     # Accumulate scenario dEVE sum (both lanes valid since byte_off < n_even*8)
     asm.fadd_2d(25, 25, 0)
-    # Outlier test: v0 < -thresh * T1  <=>  (-thresh * T1) > v0
+    # Outlier test: v0 < -thresh * T1  <=>  (-thresh * T1) > v0 (accumulated in NEON v27, zero umov in loop!)
     asm.ldr_q_reg(4, 8, 14)
     asm.fmul_2d(4, 4, 24)  # -thresh * T1
-    asm.fcmgt_2d(4, 4, 0)  # all-1s in lane if (-thresh * T1) > dEVE
-    asm.umov_x_d(17, 4, 0)
-    asm.sub(16, 16, 17)  # subtracting -1 adds +1! (0 adds 0!)
-    asm.umov_x_d(17, 4, 1)
-    asm.sub(16, 16, 17)
+    asm.fcmgt_2d(4, 4, 0)  # all-1s (-1) in lane if (-thresh * T1) > dEVE
+    asm.sub_2d(27, 27, 4)
 
     asm.add_imm(14, 14, 16)
     asm.cmp(14, 15)
     asm.b_cond("lo", "_k2c_basel_vec_loop")
 
     asm.label("_k2c_basel_tail_check")
+    asm.umov_x_d(16, 27, 0)
+    asm.umov_x_d(17, 27, 1)
+    asm.add(16, 16, 17)
     # Handle odd final bank (index n_even, byte offset x15) if n_banks is odd!
     asm.tbz(22, 0, "_k2c_scen_store")
     # Vector compute on last pair (slot n_even valid, slot n_even+1 is padding)
@@ -1219,96 +1215,83 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     asm.cinc(16, 16, "lt")
     asm.b("_k2c_scen_store_scalar")
 
-    # --- STRESS SCENARIO PATH (s = 6..55, 2x UNROLLED 4 BANKS/ITER!) ---
+    # --- STRESS SCENARIO PATH (s = 6..55, 2x UNROLLED 4 BANKS/ITER WITH LDP Q + NEON SUB.2D!) ---
     asm.label("_k2c_stress_path")
     asm.zero_q(26)  # second sum accumulator for 2x unroll
-    asm.movz(14, 0)
-    # Limit for 4-bank (32-byte) iterations: x9 = n_even*8 & ~31
+    asm.zero_q(28)  # second outlier count vector accumulator
+    # Limit for 4-bank (32-byte) iterations: x9 = (n_even * 8) & ~31
     asm.mov_imm64(10, ~31 & 0xFFFFFFFFFFFFFFFF)
     asm.and_reg(9, 15, 10)
     asm.cbz(9, "_k2c_stress_pair_check")
 
     asm.label("_k2c_stress_4x_loop")
-    asm.add_imm(10, 14, 16)
-    # Pair A (banks i, i+1) & Pair B (banks i+2, i+3) interleaved to saturate M4 4-wide NEON pipes!
-    asm.ldr_q_reg(0, 0, 14)
-    asm.ldr_q_reg(1, 0, 10)
+    # Pair A (banks i, i+1) & Pair B (banks i+2, i+3) via post-index 256-bit LDP Q
+    asm.ldp_q_post(0, 1, 0, 32)
     asm.fmul_2d(0, 0, 16)
     asm.fmul_2d(1, 1, 16)
     for k in range(1, 6):
-        asm.ldr_q_reg(2, k, 14)
-        asm.ldr_q_reg(3, k, 10)
+        asm.ldp_q_post(2, 3, k, 32)
         asm.fmla_2d(0, 2, 16 + k)
         asm.fmla_2d(1, 3, 16 + k)
-    asm.ldr_q_reg(2, 6, 14)
-    asm.ldr_q_reg(3, 6, 10)
+    asm.ldp_q_post(2, 3, 6, 32)
     asm.fmla_2d(0, 2, 22)
     asm.fmla_2d(1, 3, 22)
-    asm.ldr_q_reg(2, 7, 14)
-    asm.ldr_q_reg(3, 7, 10)
+    asm.ldp_q_post(2, 3, 7, 32)
     asm.fmla_2d(0, 2, 23)
     asm.fmla_2d(1, 3, 23)
 
     asm.fadd_2d(25, 25, 0)
     asm.fadd_2d(26, 26, 1)
 
-    asm.ldr_q_reg(4, 8, 14)
-    asm.ldr_q_reg(5, 8, 10)
+    asm.ldp_q_post(4, 5, 8, 32)
     asm.fmul_2d(4, 4, 24)
     asm.fmul_2d(5, 5, 24)
     asm.fcmgt_2d(4, 4, 0)
     asm.fcmgt_2d(5, 5, 1)
-    asm.umov_x_d(17, 4, 0)
-    asm.sub(16, 16, 17)
-    asm.umov_x_d(17, 4, 1)
-    asm.sub(16, 16, 17)
-    asm.umov_x_d(17, 5, 0)
-    asm.sub(16, 16, 17)
-    asm.umov_x_d(17, 5, 1)
-    asm.sub(16, 16, 17)
+    asm.sub_2d(27, 27, 4)
+    asm.sub_2d(28, 28, 5)
 
-    asm.add_imm(14, 14, 32)
-    asm.cmp(14, 9)
-    asm.b_cond("lo", "_k2c_stress_4x_loop")
+    asm.subs_imm(9, 9, 32)
+    asm.b_cond("ne", "_k2c_stress_4x_loop")
 
     asm.fadd_2d(25, 25, 26)
+    asm.add_2d(27, 27, 28)
 
     asm.label("_k2c_stress_pair_check")
-    asm.cmp(14, 15)
-    asm.b_cond("hs", "_k2c_stress_tail_check")
-    asm.ldr_q_reg(0, 0, 14)
+    # Bit 1 of n_banks == 1 iff n_even % 4 == 2 (one remaining 2-bank pair at current x0..x8)
+    asm.tbz(22, 1, "_k2c_stress_tail_check")
+    asm.ldr_q_post(0, 0, 16)
     asm.fmul_2d(0, 0, 16)
     for k in range(1, 6):
-        asm.ldr_q_reg(1, k, 14)
+        asm.ldr_q_post(1, k, 16)
         asm.fmla_2d(0, 1, 16 + k)
-    asm.ldr_q_reg(1, 6, 14)
+    asm.ldr_q_post(1, 6, 16)
     asm.fmla_2d(0, 1, 22)
-    asm.ldr_q_reg(1, 7, 14)
+    asm.ldr_q_post(1, 7, 16)
     asm.fmla_2d(0, 1, 23)
     asm.fadd_2d(25, 25, 0)
-    asm.ldr_q_reg(4, 8, 14)
+    asm.ldr_q_post(4, 8, 16)
     asm.fmul_2d(4, 4, 24)
     asm.fcmgt_2d(4, 4, 0)
-    asm.umov_x_d(17, 4, 0)
-    asm.sub(16, 16, 17)
-    asm.umov_x_d(17, 4, 1)
-    asm.sub(16, 16, 17)
+    asm.sub_2d(27, 27, 4)
 
     asm.label("_k2c_stress_tail_check")
+    asm.umov_x_d(16, 27, 0)
+    asm.umov_x_d(17, 27, 1)
+    asm.add(16, 16, 17)
     asm.tbz(22, 0, "_k2c_scen_store")
-    asm.ldr_q_reg(0, 0, 15)
+    asm.ldr_q(0, 0, 0)
     asm.fmul_2d(0, 0, 16)
     for k in range(1, 6):
-        asm.ldr_q_reg(1, k, 15)
+        asm.ldr_q(1, k, 0)
         asm.fmla_2d(0, 1, 16 + k)
-    asm.ldr_q_reg(1, 6, 15)
+    asm.ldr_q(1, 6, 0)
     asm.fmla_2d(0, 1, 22)
-    asm.ldr_q_reg(1, 7, 15)
+    asm.ldr_q(1, 7, 0)
     asm.fmla_2d(0, 1, 23)
     asm.faddp_d_2d(26, 25)
     asm.fadd_d(26, 26, 0)
-    asm.add(17, 8, 15)
-    asm.ldr_d(4, 17, 0)
+    asm.ldr_d(4, 8, 0)
     asm.fmul_d(4, 4, 24)
     asm.fcmp_d(0, 4)
     asm.cinc(16, 16, "lt")
@@ -1425,17 +1408,16 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
 
     # Zero accumulators:
     # v20=sys_assets, v21=sys_t1, v22=sys_base_eve, v23=sys_worst_deve, v24=sys_out_assets
-    # v25=g0_sum, v26=g1_sum, v27=dib_sum
+    # v25=g0_sum, v26=g1_sum, v27=dib_sum, v30=adv_cnt_vec, v31=abs_cnt_vec
     # v28=-thresh, v29=+thresh
-    # x16=outlier_adv_cnt, x17=outlier_abs_cnt
     for vr in range(20, 28):
         asm.zero_q(vr)
+    asm.zero_q(30)
+    asm.zero_q(31)
     asm.ldr_d(28, 21, SCR_THRESH_NEG)
     asm.dup_2d_lane0(28, 28)
     asm.ldr_d(29, 21, SCR_THRESH_POS)
     asm.dup_2d_lane0(29, 29)
-    asm.movz(16, 0)
-    asm.movz(17, 0)
 
     asm.movz(14, 0)
     asm.cbz(15, "_k2d_agg_tail")
@@ -1465,32 +1447,32 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     asm.ldr_q_reg(14, 2, 14)
     asm.fadd_2d(27, 27, 14)  # dib_sum
 
-    # Adverse outlier mask: (-thresh * T1) > worst_deve
+    # Adverse outlier mask: (-thresh * T1) > worst_deve (NEON sub.2d, zero umov in loop)
     asm.fmul_2d(14, 9, 28)
     asm.fcmgt_2d(14, 14, 12)
     asm.and_16b(15, 10, 14)  # masked ASSET
     asm.fadd_2d(24, 24, 15)  # sys_outlier_assets
-    asm.umov_x_d(12, 14, 0)
-    asm.sub(16, 16, 12)
-    asm.umov_x_d(12, 14, 1)
-    asm.sub(16, 16, 12)
+    asm.sub_2d(30, 30, 14)
 
-    # Abs outlier mask: max_abs > (+thresh * T1)
+    # Abs outlier mask: max_abs > (+thresh * T1) (NEON sub.2d, zero umov in loop)
     asm.fmul_2d(14, 9, 29)
     asm.fcmgt_2d(14, 13, 14)
-    asm.umov_x_d(12, 14, 0)
-    asm.sub(17, 17, 12)
-    asm.umov_x_d(12, 14, 1)
-    asm.sub(17, 17, 12)
+    asm.sub_2d(31, 31, 14)
 
     asm.add_imm(14, 14, 16)
     asm.cmp(14, 15)
     asm.b_cond("lo", "_k2d_agg_vec_loop")
 
     asm.label("_k2d_agg_tail")
-    # Horizontal reduce v20..v27 -> d20..d27
+    # Horizontal reduce v20..v27 -> d20..d27 and extract vector outlier counts
     for vr in range(20, 28):
         asm.faddp_d_2d(vr, vr)
+    asm.umov_x_d(16, 30, 0)
+    asm.umov_x_d(12, 30, 1)
+    asm.add(16, 16, 12)
+    asm.umov_x_d(17, 31, 0)
+    asm.umov_x_d(12, 31, 1)
+    asm.add(17, 17, 12)
 
     asm.tbz(22, 0, "_k2d_agg_store")
     # Last odd bank at byte offset x15
@@ -1631,35 +1613,33 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     asm.add(8, 7, 24)  # T1
     asm.add(9, 8, 24)  # ASSET
 
+    # Note: d8 holds beta across the loop and is used in _k3_sweep_store; keep v8 untouched!
+    # Free accumulators: v29/v31 (deve_sum A/B), v30/v9 (out_assets A/B), v14/v15 (ocnt A/B)
     asm.zero_q(29)  # sweep_deve_sum vec A
-    asm.zero_q(30)  # sweep_outlier_assets vec
+    asm.zero_q(30)  # sweep_outlier_assets vec A
     asm.zero_q(31)  # sweep_deve_sum vec B
-    asm.movz(16, 0)  # sweep_outlier_cnt
+    asm.zero_q(9)  # sweep_outlier_assets vec B
+    asm.zero_q(14)  # sweep_outlier_cnt vec A
+    asm.zero_q(15)  # sweep_outlier_cnt vec B
     asm.lsl_imm(15, 27, 3)  # n_even * 8
 
-    # 2x-unrolled 4-bank NEON .2d loop (32 bytes/iter)
+    # 2x-unrolled 4-bank NEON .2d loop (32 bytes/iter) with post-index LDP Q & NEON sub.2d
     asm.mov_imm64(10, ~31 & 0xFFFFFFFFFFFFFFFF)
-    asm.and_reg(11, 15, 10)  # x11 = n_even*8 & ~31
-    asm.movz(14, 0)
+    asm.and_reg(11, 15, 10)  # x11 = (n_even * 8) & ~31
     asm.cbz(11, "_k3_sweep_pair_check")
 
     asm.label("_k3_sweep_4x_loop")
-    asm.add_imm(10, 14, 16)
-    asm.ldr_q_reg(10, 6, 14)  # D_nib A
-    asm.ldr_q_reg(12, 6, 10)  # D_nib B
-    asm.ldr_q_reg(11, 7, 14)  # D_ib A
-    asm.ldr_q_reg(13, 7, 10)  # D_ib B
+    asm.ldp_q_post(10, 12, 6, 32)  # D_nib A, B
+    asm.ldp_q_post(11, 13, 7, 32)  # D_ib A, B
 
     # Scenario 0..5 fused in registers across 4 banks simultaneously!
-    asm.ldr_q_reg(0, 0, 14)
-    asm.ldr_q_reg(4, 0, 10)
+    asm.ldp_q_post(0, 4, 0, 32)
     asm.fmla_2d(0, 10, 16)
     asm.fmla_2d(4, 12, 16)
     asm.fmla_2d(0, 11, 22)
     asm.fmla_2d(4, 13, 22)
     for s in range(1, 6):
-        asm.ldr_q_reg(1, s, 14)
-        asm.ldr_q_reg(5, s, 10)
+        asm.ldp_q_post(1, 5, s, 32)
         asm.fmla_2d(1, 10, 16 + s)
         asm.fmla_2d(5, 12, 16 + s)
         asm.fmla_2d(1, 11, 22 + s)
@@ -1670,47 +1650,39 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     asm.fadd_2d(29, 29, 0)
     asm.fadd_2d(31, 31, 4)
 
-    asm.ldr_q_reg(2, 8, 14)  # T1 A
-    asm.ldr_q_reg(6, 8, 10)  # T1 B
+    asm.ldp_q_post(2, 6, 8, 32)  # T1 A, B
     asm.fmul_2d(2, 2, 28)
     asm.fmul_2d(6, 6, 28)
     asm.fcmgt_2d(2, 2, 0)
     asm.fcmgt_2d(6, 6, 4)
 
-    asm.ldr_q_reg(3, 9, 14)  # ASSET A
-    asm.ldr_q_reg(7, 9, 10)  # ASSET B
+    asm.ldp_q_post(3, 7, 9, 32)  # ASSET A, B
     asm.and_16b(3, 3, 2)
     asm.and_16b(7, 7, 6)
     asm.fadd_2d(30, 30, 3)
-    asm.fadd_2d(30, 30, 7)
+    asm.fadd_2d(9, 9, 7)
 
-    asm.umov_x_d(17, 2, 0)
-    asm.sub(16, 16, 17)
-    asm.umov_x_d(17, 2, 1)
-    asm.sub(16, 16, 17)
-    asm.umov_x_d(17, 6, 0)
-    asm.sub(16, 16, 17)
-    asm.umov_x_d(17, 6, 1)
-    asm.sub(16, 16, 17)
+    asm.sub_2d(14, 14, 2)
+    asm.sub_2d(15, 15, 6)
 
-    asm.add_imm(14, 14, 32)
-    asm.cmp(14, 11)
-    asm.b_cond("lo", "_k3_sweep_4x_loop")
+    asm.subs_imm(11, 11, 32)
+    asm.b_cond("ne", "_k3_sweep_4x_loop")
 
     asm.fadd_2d(29, 29, 31)
+    asm.fadd_2d(30, 30, 9)
+    asm.add_2d(14, 14, 15)
 
     asm.label("_k3_sweep_pair_check")
-    asm.cmp(14, 15)
-    asm.b_cond("hs", "_k3_sweep_tail")
-    asm.ldr_q_reg(10, 6, 14)
-    asm.ldr_q_reg(11, 7, 14)
-    asm.ldr_q_reg(12, 8, 14)
-    asm.ldr_q_reg(13, 9, 14)
-    asm.ldr_q_reg(0, 0, 14)
+    asm.tbz(22, 1, "_k3_sweep_tail")
+    asm.ldr_q_post(10, 6, 16)
+    asm.ldr_q_post(11, 7, 16)
+    asm.ldr_q_post(12, 8, 16)
+    asm.ldr_q_post(13, 9, 16)
+    asm.ldr_q_post(0, 0, 16)
     asm.fmla_2d(0, 10, 16)
     asm.fmla_2d(0, 11, 22)
     for s in range(1, 6):
-        asm.ldr_q_reg(1, s, 14)
+        asm.ldr_q_post(1, s, 16)
         asm.fmla_2d(1, 10, 16 + s)
         asm.fmla_2d(1, 11, 22 + s)
         asm.fmin_2d(0, 0, 1)
@@ -1719,26 +1691,26 @@ def build_irrbb_binary(out_path: pathlib.Path) -> dict:
     asm.fcmgt_2d(2, 2, 0)
     asm.and_16b(3, 13, 2)
     asm.fadd_2d(30, 30, 3)
-    asm.umov_x_d(17, 2, 0)
-    asm.sub(16, 16, 17)
-    asm.umov_x_d(17, 2, 1)
-    asm.sub(16, 16, 17)
+    asm.sub_2d(14, 14, 2)
 
     asm.label("_k3_sweep_tail")
     asm.faddp_d_2d(29, 29)
     asm.faddp_d_2d(30, 30)
+    asm.umov_x_d(16, 14, 0)
+    asm.umov_x_d(17, 14, 1)
+    asm.add(16, 16, 17)
     asm.tbz(22, 0, "_k3_sweep_store")
 
-    # Odd final bank at byte offset x15 (lane 0 only!)
-    asm.ldr_q_reg(10, 6, 15)
-    asm.ldr_q_reg(11, 7, 15)
-    asm.ldr_q_reg(12, 8, 15)
-    asm.ldr_q_reg(13, 9, 15)
-    asm.ldr_q_reg(0, 0, 15)
+    # Odd final bank at current x0..x9 (offset n_even * 8, lane 0 only!)
+    asm.ldr_q(10, 6, 0)
+    asm.ldr_q(11, 7, 0)
+    asm.ldr_q(12, 8, 0)
+    asm.ldr_q(13, 9, 0)
+    asm.ldr_q(0, 0, 0)
     asm.fmla_2d(0, 10, 16)
     asm.fmla_2d(0, 11, 22)
     for s in range(1, 6):
-        asm.ldr_q_reg(1, s, 15)
+        asm.ldr_q(1, s, 0)
         asm.fmla_2d(1, 10, 16 + s)
         asm.fmla_2d(1, 11, 22 + s)
         asm.fmin_2d(0, 0, 1)
